@@ -93,11 +93,18 @@ const DAY_TEMPLATES = {
   lowerB: { name: "Lower Body B", compound: ["squatAlt", "singleLeg", "hinge"], isolation: ["hipIso", "hamIso", "calves", "core"],
     extra: { compound: [], isolation: ["quadIso", "legIso", "back"] } },
 };
-const WEEK_PLANS = {
-  2: ["fullA", "fullB"],
-  3: ["fullA", "fullB", "fullA"],
-  4: ["upperA", "lowerA", "upperB", "lowerB"],
+// The workout types people can pick. The days of the week cycle through each type's workouts.
+const WORKOUT_TYPES = {
+  full: { label: "Full body", desc: "Whole body each day (A / B)", cycle: ["fullA", "fullB"] },
+  split: { label: "Upper / Lower", desc: "Alternate upper and lower days", cycle: ["upperA", "lowerA", "upperB", "lowerB"] },
+  upper: { label: "Upper body only", desc: "Chest, back, shoulders, arms (A / B)", cycle: ["upperA", "upperB"] },
+  lower: { label: "Lower body only", desc: "Legs, glutes, core (A / B)", cycle: ["lowerA", "lowerB"] },
 };
+
+// ===== Pounds and kilograms (weights are saved in lb; kg is shown alongside) =====
+const LB_TO_KG = 0.45359237;
+const lbToKg = (lb) => Math.round(lb * LB_TO_KG * 10) / 10;
+const kgText = (lb) => (lb > 0 ? `${lbToKg(lb)} kg` : "");
 // If the equipment for a compound slot is missing, try these instead
 const FALLBACK = {
   hinge: ["singleLeg", "squat"],
@@ -159,15 +166,31 @@ function buildDay(templateId, owned) {
   return { templateId, name: template.name, exercises, minutes };
 }
 
-function buildWeek(daysPerWeek, equipmentNames) {
+function buildWeek(daysPerWeek, equipmentNames, workoutType = "full") {
   const owned = new Set(equipmentNames.map(eqKey));
-  return WEEK_PLANS[daysPerWeek].map((templateId) => buildDay(templateId, owned));
+  const cycle = WORKOUT_TYPES[workoutType].cycle;
+  return Array.from({ length: daysPerWeek }, (_, i) => buildDay(cycle[i % cycle.length], owned));
 }
 
-// ===== Saved settings (this browser only) =====
+// ===== Saved settings (this browser only, plus the account if signed in) =====
+// days: 1-7, focus: a WORKOUT_TYPES key, weights: last weight used for each set, { exerciseId: [set1, set2, set3] } in lb
 const W_KEY = "day1-workout";
-let wPrefs = { days: 3, day: 0, weights: {} };
+let wPrefs = { days: 3, day: 0, focus: null, weights: {} };
 try { wPrefs = { ...wPrefs, ...JSON.parse(localStorage.getItem(W_KEY) || "{}") }; } catch (e) {}
+normalizeWorkoutPrefs();
+
+// Also used after loading settings from an account
+function normalizeWorkoutPrefs() {
+  wPrefs.days = Math.min(7, Math.max(1, Math.round(Number(wPrefs.days)) || 3));
+  // Older versions had no workout type: 4 days meant the upper/lower split
+  if (!WORKOUT_TYPES[wPrefs.focus]) wPrefs.focus = wPrefs.days === 4 ? "split" : "full";
+  if (!wPrefs.weights || typeof wPrefs.weights !== "object") wPrefs.weights = {};
+  // Older versions saved one weight per exercise; now there's one per set
+  Object.entries(wPrefs.weights).forEach(([id, w]) => {
+    if (!Array.isArray(w)) wPrefs.weights[id] = [w, w, w].map((n) => Number(n) || 0);
+  });
+}
+
 function saveWorkoutPrefs() {
   try { localStorage.setItem(W_KEY, JSON.stringify(wPrefs)); } catch (e) {}
   if (typeof queueSettingsSync === "function") queueSettingsSync(); // copy to the account, if signed in
@@ -175,23 +198,35 @@ function saveWorkoutPrefs() {
 
 let finishMessage = ""; // shown after a workout is saved
 
-// Which sets are ticked, per day, for this visit
+// Which sets are ticked and the weights typed in, per workout day, for this visit
 const setsDone = {};
+const sessionWeights = {};
 
 // ===== Render =====
 const planEl = document.getElementById("workout-plan");
 let currentWeek = [];
 
+const dayKey = () => `${wPrefs.focus}-${wPrefs.days}-${wPrefs.day}`;
+
 function renderWorkoutPlan(equipmentNames, place) {
-  currentWeek = buildWeek(wPrefs.days, equipmentNames);
+  currentWeek = buildWeek(wPrefs.days, equipmentNames, wPrefs.focus);
   if (wPrefs.day >= currentWeek.length) wPrefs.day = 0;
   const day = currentWeek[wPrefs.day];
 
   const compound = day.exercises.filter((id) => EXERCISES[id].type === "compound");
   const isolation = day.exercises.filter((id) => EXERCISES[id].type === "isolation");
   const totalSets = day.exercises.length * 3;
-  const doneKey = `${wPrefs.days}-${wPrefs.day}`;
-  const done = (setsDone[doneKey] ||= new Set());
+  const done = (setsDone[dayKey()] ||= new Set());
+  const weights = (sessionWeights[dayKey()] ||= {});
+  // Each weighted exercise starts empty: the weight must be typed in for every set.
+  // Last time's weight is shown as a grey hint in the box.
+  day.exercises.forEach((id) => {
+    if (EXERCISES[id].weight && !weights[id]) weights[id] = [0, 0, 0];
+  });
+
+  const notes = [];
+  if (day.minutes < 45) notes.push("This day is shorter because some exercises need equipment you don't have.");
+  if (wPrefs.days >= 5) notes.push("That's a lot of days for a beginner. Your muscles get stronger on rest days, so 2 to 4 days a week is a great place to start.");
 
   planEl.innerHTML = `
     <div class="page-intro">
@@ -201,9 +236,20 @@ function renderWorkoutPlan(equipmentNames, place) {
     </div>
 
     <div class="plan-controls">
-      <div class="segmented" role="radiogroup" aria-label="Workouts per week">
-        <span class="segmented-label">Days a week</span>
-        ${[2, 3, 4].map((n) => `<button type="button" role="radio" aria-checked="${n === wPrefs.days}" data-days="${n}">${n}</button>`).join("")}
+      <div class="plan-control">
+        <span class="control-label" id="type-label">Workout type</span>
+        <div class="type-grid" role="radiogroup" aria-labelledby="type-label">
+          ${Object.entries(WORKOUT_TYPES).map(([key, t]) => `
+            <button type="button" role="radio" aria-checked="${key === wPrefs.focus}" data-focus="${key}">
+              <span class="type-name">${t.label}</span><span class="type-desc">${t.desc}</span>
+            </button>`).join("")}
+        </div>
+      </div>
+      <div class="plan-control">
+        <span class="control-label" id="days-label">Days a week</span>
+        <div class="day-count" role="radiogroup" aria-labelledby="days-label">
+          ${[1, 2, 3, 4, 5, 6, 7].map((n) => `<button type="button" role="radio" aria-checked="${n === wPrefs.days}" data-days="${n}" aria-label="${n} day${n === 1 ? "" : "s"} a week">${n}</button>`).join("")}
+        </div>
       </div>
       <div class="day-tabs" role="tablist" aria-label="Workout days">
         ${currentWeek.map((d, i) => `<button type="button" role="tab" aria-selected="${i === wPrefs.day}" data-day="${i}">
@@ -217,23 +263,23 @@ function renderWorkoutPlan(equipmentNames, place) {
         <div class="progress-bar"><span style="width:${totalSets ? (done.size / totalSets) * 100 : 0}%"></span></div>
         <span class="progress-text" id="progress-text">${done.size} of ${totalSets} sets done</span>
       </div>
-      ${day.minutes < 45 ? `<p class="plan-note">This day is shorter because some exercises need equipment you don't have.${wPrefs.days === 4 ? " Try 2 or 3 days a week of full-body workouts for a fuller hour." : ""}</p>` : ""}
+      ${notes.map((n) => `<p class="plan-note">${n}</p>`).join("")}
     </div>
 
-    ${section("Compound lifts", "Big moves that use several muscles. Do these first while you're fresh.", compound, 0, done)}
-    ${section("Isolation exercises", "Smaller moves that focus on one muscle.", isolation, compound.length, done)}
+    ${section("Compound lifts", "Big moves that use several muscles. Do these first while you're fresh.", compound, 0, done, weights)}
+    ${section("Isolation exercises", "Smaller moves that focus on one muscle.", isolation, compound.length, done, weights)}
 
     <div class="plan-footer">
       <button type="button" class="btn btn-block" id="finish-workout">Finish &amp; save workout</button>
       <p class="status" id="finish-status" role="status">${finishMessage}</p>
       <button type="button" class="btn btn-outline" id="reset-sets">Start this workout over</button>
-      <p class="muted small">New to lifting? Start light: pick a weight you could lift a few more times than the reps listed. Add a little weight when all 3 sets feel easy.</p>
+      <p class="muted small">New to lifting? Start light: pick a weight you could lift a few more times than the reps listed. Add a little weight when all 3 sets feel easy. Weights are in pounds (lb); the kilogram (kg) amount is shown next to each one.</p>
     </div>`;
 
   wireWorkout(equipmentNames, place);
 }
 
-function section(title, blurb, ids, offset, done) {
+function section(title, blurb, ids, offset, done, weights) {
   if (!ids.length) return "";
   const type = TYPES[EXERCISES[ids[0]].type];
   return `<section class="plan-section" aria-label="${title}">
@@ -243,25 +289,34 @@ function section(title, blurb, ids, offset, done) {
     </div>
     <p class="muted">${blurb}</p>
     <ol class="exercise-list" start="${offset + 1}">
-      ${ids.map((id, i) => exerciseCard(id, offset + i, done)).join("")}
+      ${ids.map((id, i) => exerciseCard(id, offset + i, done, weights)).join("")}
     </ol>
   </section>`;
 }
 
-function exerciseCard(id, index, done) {
+function exerciseCard(id, index, done, weights) {
   const ex = EXERCISES[id];
   const type = TYPES[ex.type];
   const sets = Array.from({ length: type.sets }, (_, s) => {
     const key = `${id}:${s}`;
-    return `<button type="button" class="set-btn" aria-pressed="${done.has(key)}" data-set="${key}" data-rest="${type.restSeconds}">Set ${s + 1}</button>`;
+    const w = ex.weight ? weights[id][s] : 0;
+    const last = (wPrefs.weights[id] || [])[s] || 0;
+    const weightPart = ex.weight
+      ? `<span class="set-weight">
+           <input type="number" inputmode="decimal" min="0" max="2000" step="any" id="w-${id}-${s}"
+                  data-ex="${id}" data-s="${s}" value="${w > 0 ? w : ""}" placeholder="${last > 0 ? last : "0"}"
+                  aria-label="Set ${s + 1} weight in pounds${last > 0 ? `, last time ${last}` : ""}">
+           <span class="unit">lb</span>
+           <span class="kg" id="kg-${id}-${s}" aria-live="polite">${w > 0 ? `= ${kgText(w)}` : ""}</span>
+         </span>`
+      : `<span class="set-bw">Bodyweight</span>`;
+    return `<div class="set-line">
+      <span class="set-label">Set ${s + 1}</span>
+      ${weightPart}
+      <button type="button" class="set-btn" aria-pressed="${done.has(key)}" data-set="${key}" data-ex="${id}" data-s="${s}"
+              data-rest="${type.restSeconds}" aria-label="Set ${s + 1} done">Done</button>
+    </div>`;
   }).join("");
-  const weight = ex.weight ? `
-    <label class="weight-log">
-      <span>Weight used</span>
-      <input type="number" inputmode="decimal" min="0" max="2000" step="any" id="weight-${id}" data-weight="${id}"
-             value="${wPrefs.weights[id] ?? ""}" placeholder="0">
-      <span class="muted">lb</span>
-    </label>` : `<p class="muted small">Bodyweight: no weight to log.</p>`;
 
   return `<li class="exercise-card">
     <div class="exercise-head">
@@ -271,8 +326,8 @@ function exerciseCard(id, index, done) {
         <p class="exercise-meta"><span class="type-tag type-${ex.type}">${type.label}</span> ${type.sets} sets × ${type.reps} reps · rest ${type.rest}</p>
       </div>
     </div>
-    <div class="set-row" role="group" aria-label="Sets for ${ex.card}">${sets}</div>
-    ${weight}
+    <div class="set-list" role="group" aria-label="Sets for ${ex.card}">${sets}</div>
+    <p class="set-error" id="err-${id}" role="alert"></p>
     <details class="howto-details" data-card="${ex.card}">
       <summary>How to do it</summary>
     </details>
@@ -282,10 +337,18 @@ function exerciseCard(id, index, done) {
 function wireWorkout(equipmentNames, place) {
   const rerender = () => renderWorkoutPlan(equipmentNames, place);
 
+  planEl.querySelectorAll("[data-focus]").forEach((b) => b.addEventListener("click", () => {
+    wPrefs.focus = b.dataset.focus;
+    wPrefs.day = 0;
+    saveWorkoutPrefs();
+    stopRest();
+    rerender();
+  }));
   planEl.querySelectorAll("[data-days]").forEach((b) => b.addEventListener("click", () => {
     wPrefs.days = Number(b.dataset.days);
     wPrefs.day = 0;
     saveWorkoutPrefs();
+    stopRest();
     rerender();
   }));
   planEl.querySelectorAll("[data-day]").forEach((b) => b.addEventListener("click", () => {
@@ -295,8 +358,8 @@ function wireWorkout(equipmentNames, place) {
     rerender();
   }));
 
-  const doneKey = `${wPrefs.days}-${wPrefs.day}`;
-  const done = setsDone[doneKey];
+  const done = setsDone[dayKey()];
+  const weights = sessionWeights[dayKey()];
   const totalSets = planEl.querySelectorAll(".set-btn").length;
   const updateProgress = () => {
     planEl.querySelector(".progress-bar span").style.width = `${totalSets ? (done.size / totalSets) * 100 : 0}%`;
@@ -304,22 +367,51 @@ function wireWorkout(equipmentNames, place) {
       done.size === totalSets && totalSets ? "Workout complete. Nice work!" : `${done.size} of ${totalSets} sets done`;
   };
   updateProgress();
+  const clearFinishMessage = () => {
+    if (finishMessage) { finishMessage = ""; document.getElementById("finish-status").textContent = ""; }
+  };
+
+  // Typing a weight: show kg, remember it for next time, and hint it in the next sets' boxes
+  planEl.querySelectorAll(".set-weight input").forEach((input) => input.addEventListener("input", () => {
+    const id = input.dataset.ex, s = Number(input.dataset.s);
+    const value = Math.max(0, Math.min(2000, Number(input.value) || 0));
+    weights[id][s] = value;
+    document.getElementById(`kg-${id}-${s}`).textContent = value > 0 ? `= ${kgText(value)}` : "";
+    document.getElementById(`err-${id}`).textContent = "";
+    for (let n = s + 1; n < weights[id].length; n++) {
+      const next = document.getElementById(`w-${id}-${n}`);
+      if (next && !next.value && value > 0) next.placeholder = String(value); // hint only; still has to be typed
+    }
+    // Clearing the weight of a finished set un-ticks it
+    if (!(value > 0) && done.has(`${id}:${s}`)) {
+      done.delete(`${id}:${s}`);
+      planEl.querySelector(`[data-set="${id}:${s}"]`).setAttribute("aria-pressed", "false");
+      updateProgress();
+    }
+    if (value > 0) {
+      wPrefs.weights[id] = [...(wPrefs.weights[id] || [0, 0, 0])];
+      wPrefs.weights[id][s] = value;
+      saveWorkoutPrefs();
+    }
+  }));
 
   planEl.querySelectorAll(".set-btn").forEach((b) => b.addEventListener("click", () => {
+    const id = b.dataset.ex, s = Number(b.dataset.s);
     const on = b.getAttribute("aria-pressed") !== "true";
+    if (on && EXERCISES[id].weight) {
+      const input = document.getElementById(`w-${id}-${s}`);
+      if (!(weights[id][s] > 0)) {
+        document.getElementById(`err-${id}`).textContent = `Enter the weight for set ${s + 1} before marking it done.`;
+        input.focus();
+        return;
+      }
+    }
     b.setAttribute("aria-pressed", String(on));
     if (on) done.add(b.dataset.set); else done.delete(b.dataset.set);
-    if (finishMessage) { finishMessage = ""; document.getElementById("finish-status").textContent = ""; }
+    clearFinishMessage();
     updateProgress();
     if (on && done.size < totalSets) startRest(Number(b.dataset.rest));
     else stopRest();
-  }));
-
-  planEl.querySelectorAll("[data-weight]").forEach((input) => input.addEventListener("change", () => {
-    const value = input.value.trim();
-    if (value === "") delete wPrefs.weights[input.dataset.weight];
-    else wPrefs.weights[input.dataset.weight] = Math.max(0, Math.min(2000, Number(value) || 0));
-    saveWorkoutPrefs();
   }));
 
   // Build each how-to card only when it's opened
@@ -332,6 +424,7 @@ function wireWorkout(equipmentNames, place) {
 
   document.getElementById("reset-sets").addEventListener("click", () => {
     done.clear();
+    delete sessionWeights[dayKey()];
     finishMessage = "";
     stopRest();
     rerender();
@@ -351,20 +444,30 @@ function wireWorkout(equipmentNames, place) {
       dayName: day.name,
       daysPerWeek: wPrefs.days,
       minutes: day.minutes,
-      exercises: day.exercises.map((id) => ({
-        id,
-        name: EXERCISES[id].card,
-        type: EXERCISES[id].type,
-        setsDone: [...done].filter((k) => k.startsWith(`${id}:`)).length,
-        setsTotal: TYPES[EXERCISES[id].type].sets,
-        weight: EXERCISES[id].weight ? Number(wPrefs.weights[id]) || 0 : 0,
-      })),
+      exercises: day.exercises.map((id) => {
+        const ex = EXERCISES[id];
+        const sets = Array.from({ length: TYPES[ex.type].sets }, (_, s) => ({
+          done: done.has(`${id}:${s}`),
+          weight: ex.weight ? weights[id][s] || 0 : 0,
+        }));
+        const doneWeights = sets.filter((x) => x.done).map((x) => x.weight);
+        return {
+          id,
+          name: ex.card,
+          type: ex.type,
+          setsDone: doneWeights.length,
+          setsTotal: sets.length,
+          sets,
+          weight: doneWeights.length ? Math.max(...doneWeights) : 0, // heaviest set, used for the progress chart
+        };
+      }),
     };
     e.currentTarget.disabled = true;
     status.textContent = "Saving…";
     try {
       const where = await addWorkoutHistory(entry);
       done.clear();
+      delete sessionWeights[dayKey()];
       stopRest();
       finishMessage = where === "account"
         ? `Saved to your account. <a href="#history">See your history</a>`

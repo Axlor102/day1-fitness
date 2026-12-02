@@ -163,12 +163,22 @@ function historyItem(e) {
       <button type="button" class="link-btn" data-remove="${escH(e.id)}">Delete</button>
     </div>
     <ul class="history-exercises">
-      ${e.exercises.map((x) => `<li><span>${escH(x.name)}</span><span class="muted">${x.setsDone}/${x.setsTotal} sets${x.weight > 0 ? ` · ${x.weight} lb` : ""}</span></li>`).join("")}
+      ${e.exercises.map((x) => `<li><span>${escH(x.name)}</span><span class="muted">${x.setsDone}/${x.setsTotal} sets${setWeightsText(x)}</span></li>`).join("")}
     </ul>
   </li>`;
 }
 
-// ===== Progress chart: one line, weight used over time for one exercise =====
+// "45, 50, 50 lb (20.4–22.7 kg)" for the sets that were done; older saved workouts have one weight
+function setWeightsText(x) {
+  const list = Array.isArray(x.sets) ? x.sets.filter((s) => s.done && s.weight > 0).map((s) => s.weight)
+    : x.weight > 0 ? [x.weight] : [];
+  if (!list.length) return "";
+  const lo = Math.min(...list), hi = Math.max(...list);
+  const kg = lo === hi ? `${lbToKg(lo)} kg` : `${lbToKg(lo)}–${lbToKg(hi)} kg`;
+  return ` · ${list.join(", ")} lb (${kg})`;
+}
+
+// ===== Progress chart: one line, heaviest set per workout for one exercise =====
 function drawProgressChart(area, series) {
   if (!series || series.points.length < 2) {
     area.innerHTML = `<p class="muted chart-empty">${series
@@ -179,7 +189,7 @@ function drawProgressChart(area, series) {
 
   const pts = series.points;
   const W = Math.max(280, area.clientWidth || 600), H = 220;
-  const m = { top: 18, right: 52, bottom: 28, left: 40 };
+  const m = { top: 18, right: 58, bottom: 28, left: 40 };
   const weights = pts.map((p) => p.weight);
   let lo = Math.min(...weights), hi = Math.max(...weights);
   if (lo === hi) { lo -= 10; hi += 10; }
@@ -209,17 +219,18 @@ function drawProgressChart(area, series) {
         <path class="ch-line" d="${path}"/>
         ${dots}
         <text class="ch-end" x="${x(last.date) + 8}" y="${y(last.weight) + 4}">${last.weight} lb</text>
+        <text class="ch-end-kg" x="${x(last.date) + 8}" y="${y(last.weight) + 17}">${lbToKg(last.weight)} kg</text>
         <line class="ch-cross" id="ch-cross" y1="${m.top}" y2="${H - m.bottom}" visibility="hidden"/>
         <circle class="ch-dot ch-hover" id="ch-hover" r="6" visibility="hidden"/>
         <rect class="ch-hit" x="${m.left}" y="0" width="${W - m.left - m.right}" height="${H}"/>
       </svg>
       <div class="ch-tip" id="ch-tip" hidden></div>
     </div>
-    <p class="muted small">${escH(series.name)} · lb lifted each workout. ${last.weight > pts[0].weight ? `Up ${+(last.weight - pts[0].weight).toFixed(1)} lb since your first logged workout.` : ""}</p>
+    <p class="muted small">${escH(series.name)} · heaviest set each workout, in lb. ${last.weight > pts[0].weight ? `Up ${+(last.weight - pts[0].weight).toFixed(1)} lb (${lbToKg(last.weight - pts[0].weight)} kg) since your first logged workout.` : ""}</p>
     <details class="chart-table">
       <summary>Show as a table</summary>
-      <table><thead><tr><th>Date</th><th>Weight (lb)</th></tr></thead>
-      <tbody>${pts.map((p) => `<tr><td>${fmtDate(p.date, { month: "short", day: "numeric", year: "numeric" })}</td><td>${p.weight}</td></tr>`).join("")}</tbody></table>
+      <table><thead><tr><th>Date</th><th>Weight (lb)</th><th>Weight (kg)</th></tr></thead>
+      <tbody>${pts.map((p) => `<tr><td>${fmtDate(p.date, { month: "short", day: "numeric", year: "numeric" })}</td><td>${p.weight}</td><td>${lbToKg(p.weight)}</td></tr>`).join("")}</tbody></table>
     </details>`;
 
   // Hover / tap: show the nearest workout's weight
@@ -235,7 +246,7 @@ function drawProgressChart(area, series) {
     hover.setAttribute("cx", x(p.date)); hover.setAttribute("cy", y(p.weight));
     cross.setAttribute("visibility", "visible"); hover.setAttribute("visibility", "visible");
     tip.hidden = false;
-    tip.innerHTML = `<strong>${p.weight} lb</strong><span>${fmtDate(p.date, { weekday: "short", month: "short", day: "numeric" })}</span>`;
+    tip.innerHTML = `<strong>${p.weight} lb · ${lbToKg(p.weight)} kg</strong><span>${fmtDate(p.date, { weekday: "short", month: "short", day: "numeric" })}</span>`;
     const left = (x(p.date) / W) * box.width;
     tip.style.left = `${Math.min(Math.max(left, 50), box.width - 50)}px`;
     tip.style.top = `${(y(p.weight) / H) * box.height}px`;

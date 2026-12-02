@@ -1453,3 +1453,79 @@ body[data-tab="workout"] main { padding-bottom: 120px; }
 .history-exercises li { display: flex; justify-content: space-between; gap: 12px; padding-top: 4px; border-top: 1px solid var(--border); font-size: 0.92rem; }
 .history-exercises li span:last-child { text-align: right; flex-shrink: 0; }
 .note a, .status a { color: var(--blue-text); font-weight: 600; }
+
+/* ===== Workout type, days a week, and per-set weights ===== */
+.plan-control { display: grid; gap: 8px; }
+.control-label { font-weight: 700; }
+.type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (min-width: 700px) { .type-grid { grid-template-columns: repeat(4, 1fr); } }
+.type-grid button {
+  display: grid;
+  gap: 2px;
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.type-grid button[aria-checked="true"] { border-color: var(--blue); background: var(--blue-soft); }
+.type-name { font-weight: 700; }
+.type-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.3; }
+.day-count { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; max-width: 420px; }
+.day-count button {
+  min-height: 44px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.day-count button[aria-checked="true"] { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+
+.set-list { display: grid; gap: 8px; }
+.set-line {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 12px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.set-label { font-weight: 700; white-space: nowrap; }
+.set-weight { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.set-weight input {
+  width: 76px;
+  min-height: 42px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 1rem; /* stops iPhones zooming in */
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+}
+.set-weight input::placeholder { color: var(--muted); opacity: 0.6; }
+.set-weight input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+.unit { color: var(--muted); font-weight: 600; }
+.kg { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.set-bw { color: var(--muted); font-size: 0.9rem; }
+.set-line .set-btn { min-width: 84px; min-height: 42px; }
+.set-error { margin: 0; color: #b42318; font-weight: 600; font-size: 0.9rem; }
+.set-error:empty { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .set-error { color: #ff8a7a; } }
+:root[data-theme="dark"] .set-error { color: #ff8a7a; }
+.ch-end-kg { fill: var(--muted); font-size: 11px; }
+/* An empty weight box (only a grey hint) gets a dashed border so it's clear it still needs a number */
+.set-weight input:placeholder-shown { border-style: dashed; background: transparent; }
