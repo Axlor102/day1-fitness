@@ -1529,3 +1529,25 @@ body[data-tab="workout"] main { padding-bottom: 120px; }
 .ch-end-kg { fill: var(--muted); font-size: 11px; }
 /* An empty weight box (only a grey hint) gets a dashed border so it's clear it still needs a number */
 .set-weight input:placeholder-shown { border-style: dashed; background: transparent; }
+
+/* Picture button beside each checklist item */
+.chip-pic {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--card);
+  color: var(--muted);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.chip-pic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.chip-pic[aria-expanded="true"] { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+@media (hover: hover) { .chip-pic:hover { border-color: var(--blue); color: var(--blue-text); } .chip-pic[aria-expanded="true"]:hover { color: var(--on-blue); } }
+.chip-pic:focus-visible { outline: 3px solid var(--blue-text); outline-offset: 2px; }
+.preview-credit a, .guide-credit a { color: inherit; text-decoration: underline; text-decoration-color: var(--blue-line); }
+/* No footer anymore: keep the last content clear of the bottom tab bar */
+main { padding-bottom: 40px; }

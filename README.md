@@ -26,4 +26,4 @@ Plain HTML, CSS and JavaScript with no build step, hosted on GitHub Pages. Accou
 
 ## Photo credits
 
-Equipment photos come from Wikimedia Commons under the licenses listed in the app's footer.
+Equipment photos come from Wikimedia Commons. Each photo's credit and license are shown with the photo in the app, linked to its Commons page.

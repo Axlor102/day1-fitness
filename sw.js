@@ -1,6 +1,6 @@
 // Day 1 Fitness service worker: lets the installed app open and work offline.
 // Bump VERSION whenever you change the site so phones pick up the new files.
-const VERSION = "day1-v7";
+const VERSION = "day1-v8";
 
 const APP_FILES = [
   "./",

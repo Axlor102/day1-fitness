@@ -307,6 +307,19 @@ function makeChipGroup(item) {
     });
     box.addEventListener("blur", () => { if (previewAnchor === chip && !previewSticky) hidePreview(); });
     addLongPress(chip, () => showPreview(item.name, photo, chip, { sticky: true }));
+
+    // Picture button: one click shows the photo, a second click hides it (works even with "Show pictures" off)
+    const pic = document.createElement("button");
+    pic.type = "button";
+    pic.className = "chip-pic";
+    pic.setAttribute("aria-label", `Show a photo of ${item.name}`);
+    pic.setAttribute("aria-expanded", "false");
+    pic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg>';
+    pic.addEventListener("click", () => {
+      if (previewAnchor === pic) hidePreview();
+      else showPreview(item.name, photo, pic, { sticky: true });
+    });
+    group.appendChild(pic);
   }
 
   if (item.isNew) {
@@ -461,10 +474,11 @@ function showPreview(name, photo, anchor, { sticky = false } = {}) {
   hidePreview();
   previewAnchor = anchor;
   previewSticky = sticky;
+  if (anchor.classList.contains("chip-pic")) anchor.setAttribute("aria-expanded", "true");
   previewImg.src = photo.file;
   previewImg.alt = `Photo of ${name}`;
   document.getElementById("preview-name").textContent = name;
-  document.getElementById("preview-credit").textContent = `Photo: ${photo.artist || "Wikimedia Commons"} · ${photo.license}`;
+  setPhotoCredit(document.getElementById("preview-credit"), photo);
   document.getElementById("preview-guide").dataset.item = name;
   document.getElementById("preview-guide").hidden = !isInGuide(name);
 
@@ -487,6 +501,18 @@ function showPreview(name, photo, anchor, { sticky = false } = {}) {
   previewEl.style.left = `${left + window.scrollX}px`;
 }
 
+// Photo credit line: "Photo: Artist · CC BY-SA 4.0", linked to the photo's Wikimedia Commons page
+// (the Creative Commons licenses require crediting the photographer)
+function setPhotoCredit(el, photo) {
+  el.textContent = "";
+  const link = document.createElement("a");
+  link.href = photo.page;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = `Photo: ${photo.artist || "Wikimedia Commons"} · ${photo.license}`;
+  el.appendChild(link);
+}
+
 function hidePreview() {
   clearTimeout(hideTimer);
   const anchor = previewAnchor;
@@ -494,15 +520,19 @@ function hidePreview() {
   previewAnchor = null;
   previewSticky = false;
   previewEl.hidden = true;
-  // Closing with the X: put focus back on the item's checkbox
-  if (wasSheet && previewEl.contains(document.activeElement)) anchor?.querySelector("input")?.focus();
+  if (anchor?.classList.contains("chip-pic")) anchor.setAttribute("aria-expanded", "false");
+  // Closing with the X: put focus back where the picture was opened from
+  if (wasSheet && previewEl.contains(document.activeElement)) {
+    (anchor?.matches("button") ? anchor : anchor?.querySelector("input"))?.focus();
+  }
 }
 
 document.getElementById("preview-close").addEventListener("click", hidePreview);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") hidePreview(); });
 // A tap anywhere outside the press-and-hold picture closes it
 document.addEventListener("pointerdown", (e) => {
-  if (previewSticky && !previewEl.contains(e.target)) hidePreview();
+  // (a tap on the picture button that opened it is handled by that button, so it can close it)
+  if (previewSticky && !previewEl.contains(e.target) && !previewAnchor?.contains?.(e.target)) hidePreview();
 });
 // Phones fire resize when the address bar hides while scrolling, so only close on a real width change
 let lastWidth = window.innerWidth;
@@ -511,20 +541,6 @@ window.addEventListener("resize", () => {
   lastWidth = window.innerWidth;
 });
 
-// Photo credits in the footer
-if (typeof PHOTOS !== "undefined") {
-  const list = document.getElementById("credits-list");
-  Object.values(PHOTOS).forEach((photo) => {
-    const li = document.createElement("li");
-    const link = document.createElement("a");
-    link.href = photo.page;
-    link.target = "_blank";
-    link.rel = "noopener";
-    link.textContent = photo.title.replace(/^File:/, "");
-    li.append(link, ` by ${photo.artist || "unknown"}, ${photo.license}`);
-    list.appendChild(li);
-  });
-}
 
 function setSelected(name, on) {
   state.selected = state.selected.filter((n) => n !== name);

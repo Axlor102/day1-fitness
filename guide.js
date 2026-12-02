@@ -126,7 +126,7 @@ function makeGuideCard(entry) {
     img.decoding = "async";
     const credit = document.createElement("p");
     credit.className = "guide-credit";
-    credit.textContent = `Photo: ${entry.photo.artist || "Wikimedia Commons"} · ${entry.photo.license}`;
+    setPhotoCredit(credit, entry.photo);
     li.append(img, credit);
   } else {
     const empty = document.createElement("div");
