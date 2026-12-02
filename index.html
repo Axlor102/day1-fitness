@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Day 1 Fitness</title>
+  <meta name="description" content="Beginner-friendly workouts built from the equipment you actually have.">
+
+  <!-- Installable app (PWA) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#f6f8fc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1420" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Day 1">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="app-bar">
+    <a class="logo" href="#home" aria-label="Day 1 Fitness home">
+      <span class="logo-badge" aria-hidden="true">1</span>
+      <span class="logo-text">Day 1 Fitness</span>
+    </a>
+
+    <!-- Bottom tab bar on phones, top navigation on wide screens -->
+    <nav class="tab-bar" aria-label="Main">
+      <a class="tab" href="#home" data-tab="home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Home</span>
+      </a>
+      <a class="tab" href="#equipment" data-tab="equipment">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4M5 7v10M8 9v6h8V9M16 7v10M19 7v10M22 10v4M8 12h8"/></svg>
+        <span>Equipment</span>
+      </a>
+      <a class="tab" href="#workout" data-tab="workout">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>
+        <span>Workout</span>
+      </a>
+      <a class="tab" href="#history" data-tab="history">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 15l4-4 3 3 5-6"/></svg>
+        <span>History</span>
+      </a>
+      <a class="tab" href="#guide" data-tab="guide">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 2h13v-4M9 7h6M9 11h4"/></svg>
+        <span>Guide</span>
+      </a>
+    </nav>
+
+    <a class="account-btn" id="account-btn" href="#account" aria-label="Log in or sign up">
+      <span class="account-avatar" aria-hidden="true"></span>
+      <span class="account-label">Log in</span>
+    </a>
+  </header>
+
+  <main id="main">
+    <!-- ===== Home: choose a gym type ===== -->
+    <section id="screen-home" class="screen" aria-labelledby="home-heading">
+      <div class="page-intro">
+        <span class="step">Step 1</span>
+        <h1 class="headline" id="home-heading" tabindex="-1">Where will you train?</h1>
+        <p class="subhead">Pick the option that fits you best. You can change it anytime.</p>
+      </div>
+
+      <form id="gym-form" class="gym-choice">
+        <fieldset>
+          <legend class="visually-hidden">Gym type</legend>
+          <div class="cards">
+            <label class="card">
+              <input type="radio" name="gym" value="commercial">
+              <span class="card-check" aria-hidden="true"></span>
+              <svg class="card-icon" viewBox="0 0 64 64" aria-hidden="true">
+                <rect x="4" y="26" width="6" height="12" rx="2"/>
+                <rect x="10" y="20" width="8" height="24" rx="2"/>
+                <rect x="18" y="29" width="28" height="6" rx="2"/>
+                <rect x="46" y="20" width="8" height="24" rx="2"/>
+                <rect x="54" y="26" width="6" height="12" rx="2"/>
+              </svg>
+              <span class="card-text">
+                <span class="card-title">Commercial Gym</span>
+                <span class="card-desc">Machines, racks, and free weights all in one place. Great for learning a wide variety of lifts.</span>
+              </span>
+            </label>
+
+            <label class="card">
+              <input type="radio" name="gym" value="home">
+              <span class="card-check" aria-hidden="true"></span>
+              <svg class="card-icon" viewBox="0 0 64 64" aria-hidden="true">
+                <path d="M32 6 4 30h8v26h40V30h8z" fill="none" stroke-width="5" stroke-linejoin="round"/>
+                <rect x="20" y="38" width="4" height="10" rx="1"/>
+                <rect x="24" y="41" width="16" height="4" rx="1"/>
+                <rect x="40" y="38" width="4" height="10" rx="1"/>
+              </svg>
+              <span class="card-text">
+                <span class="card-title">Home Gym</span>
+                <span class="card-desc">Train on your own schedule with dumbbells, resistance bands, or just your bodyweight.</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="action-bar" id="home-action" hidden>
+          <button type="submit" class="btn btn-block">Continue to equipment</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== Equipment (text filled in by equipment.js for commercial or home gym) ===== -->
+    <section id="screen-equipment" class="screen" aria-labelledby="equipment-heading" hidden>
+      <div id="equipment-empty" class="empty-state" hidden>
+        <h1 class="headline">Pick where you train first</h1>
+        <p class="subhead">Your equipment list depends on whether you use a commercial gym or a home gym.</p>
+        <a class="btn" href="#home">Choose a gym type</a>
+      </div>
+
+      <div id="equipment-content">
+        <div class="page-intro">
+          <span class="step" id="equipment-step-label">Step 2</span>
+          <h1 class="headline" id="equipment-heading" tabindex="-1">What equipment do you have?</h1>
+          <p class="subhead" id="equipment-subhead"></p>
+        </div>
+
+        <div class="note" role="note">
+          <svg class="note-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><rect x="11" y="10" width="2" height="7" rx="1" class="note-icon-mark"/><circle cx="12" cy="7" r="1.3" class="note-icon-mark"/></svg>
+          <p><strong>Please confirm all the equipment available to you.</strong> We'll only use what you select to build your workout routine.</p>
+        </div>
+
+        <!-- Photo upload -->
+        <section class="panel upload-panel" id="upload-panel" aria-labelledby="upload-title">
+          <h2 id="upload-title">Not sure what something is?</h2>
+          <p class="muted">Snap a photo and AI will identify the equipment, check it off, and add anything missing. <strong>Tip:</strong> one machine per photo works best.</p>
+          <p class="muted small" id="ai-note">Free, with no account needed. The AI runs right on your device, so your photos never leave it. The first use downloads the AI model, which can take a minute.</p>
+
+          <div class="photo-actions" id="photo-actions">
+            <label class="btn btn-photo camera-only">
+              <input type="file" id="camera-input" accept="image/*" capture="environment">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+              Take photo
+            </label>
+            <label class="btn btn-photo btn-outline">
+              <input type="file" id="photo-input" accept="image/*" multiple>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg>
+              Choose from photos
+            </label>
+          </div>
+          <p class="muted small drag-hint" id="photo-limit">Up to 6 images. You can also drag photos onto this box.</p>
+
+          <ul class="thumbs" id="thumbs" aria-label="Selected photos"></ul>
+
+          <button type="button" class="btn btn-block" id="identify-btn" hidden>Identify equipment</button>
+          <p class="status" id="upload-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <!-- Equipment checklist -->
+        <section class="panel" aria-labelledby="list-title">
+          <div class="list-header">
+            <h2 id="list-title">Equipment checklist</h2>
+            <div class="list-actions">
+              <button type="button" class="link-btn" id="select-all">Select all</button>
+              <button type="button" class="link-btn" id="clear-all">Clear all</button>
+            </div>
+          </div>
+
+          <label class="switch">
+            <input type="checkbox" role="switch" id="pictures-toggle" checked>
+            <span class="switch-track" aria-hidden="true"></span>
+            <span>Show pictures <span class="muted" id="pictures-hint">on hover</span></span>
+          </label>
+
+          <div class="add-equipment">
+            <label for="add-input" class="add-label">Don't see your equipment? Type it in</label>
+            <div class="combo">
+              <input id="add-input" type="text" role="combobox" aria-autocomplete="both" aria-expanded="false"
+                     aria-controls="add-suggestions" autocomplete="off" autocapitalize="words" enterkeyhint="done"
+                     maxlength="60" placeholder="e.g. Weight vest">
+              <button type="button" class="btn btn-small" id="add-btn">Add</button>
+              <ul id="add-suggestions" class="suggestions" role="listbox" aria-label="Suggestions" hidden></ul>
+            </div>
+            <p class="status" id="add-status" role="status" aria-live="polite"></p>
+          </div>
+
+          <div id="equipment-list"></div>
+        </section>
+
+        <div class="action-bar">
+          <span class="count" id="count" aria-live="polite"></span>
+          <button type="button" class="btn" id="confirm-btn">Confirm</button>
+        </div>
+        <p class="status confirm-status" id="confirm-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ===== Workout (routine comes in the next step) ===== -->
+    <section id="screen-workout" class="screen" aria-label="Workout" hidden>
+      <div class="empty-state" id="workout-empty">
+        <span class="step">Step 3</span>
+        <h1 class="headline" tabindex="-1">Your workout</h1>
+        <p class="subhead" id="workout-summary"></p>
+        <a class="btn" id="workout-action" href="#equipment"></a>
+      </div>
+      <!-- Filled in by workout.js -->
+      <div id="workout-plan"></div>
+    </section>
+
+    <!-- ===== History: past workouts and progress chart (filled in by history.js) ===== -->
+    <section id="screen-history" class="screen" aria-label="History" hidden>
+      <div id="history-content"></div>
+    </section>
+
+    <!-- ===== Account: log in / sign up (filled in by account.js) ===== -->
+    <section id="screen-account" class="screen" aria-label="Account" hidden>
+      <div id="account-content"></div>
+    </section>
+
+    <!-- ===== Guide: all equipment A to Z (filled in by guide.js) ===== -->
+    <section id="screen-guide" class="screen" aria-labelledby="guide-heading" hidden>
+      <div class="page-intro">
+        <span class="step">A to Z</span>
+        <h1 class="headline" id="guide-heading" tabindex="-1">Equipment Guide</h1>
+        <p class="subhead">Not sure what something is called? Find it here. <span id="guide-count"></span></p>
+      </div>
+      <nav class="guide-letters" id="guide-letters" aria-label="Jump to letter"></nav>
+      <div id="guide-list"></div>
+    </section>
+  </main>
+
+  <!-- Rest timer: starts when a set is ticked off on the Workout tab -->
+  <div class="rest-timer" id="rest-timer" role="timer" aria-live="polite" hidden>
+    <span class="rest-label" id="rest-label">Rest</span>
+    <span class="rest-time" id="rest-time">0:00</span>
+    <div class="rest-buttons">
+      <button type="button" id="rest-minus" aria-label="15 seconds less">−15s</button>
+      <button type="button" id="rest-plus" aria-label="15 seconds more">+15s</button>
+      <button type="button" id="rest-skip">Skip</button>
+    </div>
+  </div>
+
+  <!-- Picture shown when hovering an item or tapping its picture button -->
+  <div id="photo-preview" class="photo-preview" role="dialog" aria-labelledby="preview-name" hidden>
+    <button type="button" class="preview-close" id="preview-close" aria-label="Close picture">&times;</button>
+    <img id="preview-img" alt="">
+    <p class="preview-name" id="preview-name"></p>
+    <p class="preview-credit" id="preview-credit"></p>
+    <a class="preview-guide" id="preview-guide" href="#guide">See in guide &rarr;</a>
+  </div>
+
+  <footer class="site-footer">
+    <details class="credits">
+      <summary>Photo credits</summary>
+      <p>Equipment photos come from Wikimedia Commons and are used under the licenses listed.</p>
+      <ul id="credits-list"></ul>
+    </details>
+  </footer>
+
+  <script src="photos.js"></script>
+  <script src="equipment.js"></script>
+  <script src="guide.js"></script>
+  <script src="howto.js"></script>
+  <script src="workout.js"></script>
+  <script src="config.js"></script>
+  <script src="vendor/supabase.js"></script>
+  <script src="account.js"></script>
+  <script src="history.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
