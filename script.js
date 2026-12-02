@@ -111,4 +111,13 @@ if ("serviceWorker" in navigator && !window.claude && location.protocol !== "fil
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   });
+  // When a new version takes over, reload once so the page and its files all match
+  if (navigator.serviceWorker.controller) {
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
+  }
 }

@@ -1,6 +1,8 @@
 // Day 1 Fitness service worker: lets the installed app open and work offline.
 // Bump VERSION whenever you change the site so phones pick up the new files.
-const VERSION = "day1-v8";
+// Code (pages, scripts, styles) always comes fresh from the server when online, so a phone
+// can never mix old and new files. Photos and icons come from the saved copy for speed.
+const VERSION = "day1-v9";
 
 const APP_FILES = [
   "./",
@@ -95,7 +97,9 @@ const APP_FILES = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(APP_FILES)));
+  // cache: "reload" skips the browser's own short-term cache, so every file saved is the newest one
+  event.waitUntil(caches.open(VERSION).then((cache) =>
+    cache.addAll(APP_FILES.map((file) => new Request(file, { cache: "reload" })))));
   self.skipWaiting();
 });
 
@@ -108,22 +112,31 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Our own files: show the saved copy right away, and refresh it in the background.
-// Other sites (like the photo AI model) are left alone.
+const isMedia = (url) => /\.(jpg|jpeg|png|svg|webp)$/i.test(url.pathname);
+
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
+  // Only our own files. Other sites (Supabase, the photo AI model) are left alone.
   if (event.request.method !== "GET" || url.origin !== location.origin) return;
 
   event.respondWith(
     caches.open(VERSION).then(async (cache) => {
       const cached = await cache.match(event.request, { ignoreSearch: true });
-      const fresh = fetch(event.request)
-        .then((response) => {
-          if (response.ok) cache.put(event.request, response.clone());
-          return response;
-        })
-        .catch(() => cached || (event.request.mode === "navigate" ? cache.match("index.html") : undefined));
-      return cached || fresh;
+
+      // Photos and icons: saved copy first (they never change), refreshed in the background
+      if (isMedia(url) && cached) {
+        fetch(event.request).then((r) => r.ok && cache.put(event.request, r)).catch(() => {});
+        return cached;
+      }
+
+      // Everything else: newest from the server; the saved copy only when offline
+      try {
+        const response = await fetch(event.request, { cache: "no-cache" });
+        if (response.ok) cache.put(event.request, response.clone());
+        return response;
+      } catch (e) {
+        return cached || (event.request.mode === "navigate" ? cache.match("index.html") : Response.error());
+      }
     })
   );
 });
