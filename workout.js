@@ -203,10 +203,29 @@ function saveWorkoutPrefs() {
 }
 
 
-// Which sets are ticked and the weights typed in, per workout day, for this visit
+// ===== The workout in progress: ticked sets, weights and reps, per workout day =====
+// Saved on every change, so refreshing or closing the app doesn't lose it.
+// Forgotten 12 hours after the last change, so an old workout doesn't show up as today's.
+const PROGRESS_KEY = "day1-progress";
+const PROGRESS_HOURS = 12;
 const setsDone = {};
 const sessionWeights = {};
 const sessionReps = {};
+try {
+  const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY));
+  if (saved && Date.now() - saved.at < PROGRESS_HOURS * 3600 * 1000) {
+    Object.entries(saved.sets).forEach(([key, sets]) => { setsDone[key] = new Set(sets); });
+    Object.assign(sessionWeights, saved.weights);
+    Object.assign(sessionReps, saved.reps);
+  }
+} catch (e) {}
+
+function saveProgress() {
+  const sets = Object.fromEntries(Object.entries(setsDone).map(([key, done]) => [key, [...done]]));
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify({ at: Date.now(), sets, weights: sessionWeights, reps: sessionReps }));
+  } catch (e) {}
+}
 
 // ===== Weight recommendations =====
 const targetText = (ex) => (ex.timed ? "20–40 sec" : ex.weight ? `${REPS_LOW}–${REPS_UP} reps` : "up to 15 reps");
@@ -243,7 +262,7 @@ function lastTimeText(id) {
 const planEl = document.getElementById("workout-plan");
 let currentWeek = [];
 
-const dayKey = () => `${wPrefs.focus}-${wPrefs.days}-${wPrefs.day}`;
+const dayKey = () => `${gymChoice}-${wPrefs.focus}-${wPrefs.days}-${wPrefs.day}`;
 
 function renderWorkoutPlan(equipmentNames, place) {
   currentWeek = buildWeek(wPrefs.days, equipmentNames, wPrefs.focus);
@@ -254,6 +273,8 @@ function renderWorkoutPlan(equipmentNames, place) {
   const isolation = day.exercises.filter((id) => EXERCISES[id].type === "isolation");
   const totalSets = day.exercises.length * 3;
   const done = (setsDone[dayKey()] ||= new Set());
+  // If the equipment changed, drop ticks for exercises that are no longer in this workout
+  done.forEach((set) => { if (!day.exercises.includes(set.split(":")[0])) done.delete(set); });
   const weights = (sessionWeights[dayKey()] ||= {});
   const reps = (sessionReps[dayKey()] ||= {});
   // Each weighted exercise starts empty: the weight must be typed in for every set.
@@ -444,6 +465,7 @@ function wireWorkout(equipmentNames, place) {
     document.getElementById(`err-${id}`).textContent = "";
     if (!reps[id][s]) untickSet(id, s);
     updateTip(id);
+    saveProgress();
   }));
 
   // Typing a weight: show kg, remember it for next time, and hint it in the next sets' boxes
@@ -459,6 +481,7 @@ function wireWorkout(equipmentNames, place) {
     }
     if (!(value > 0)) untickSet(id, s);
     if (done.has(`${id}:${s}`)) updateTip(id);
+    saveProgress();
     if (value > 0) {
       wPrefs.weights[id] = [...(wPrefs.weights[id] || [0, 0, 0])];
       wPrefs.weights[id][s] = value;
@@ -494,6 +517,8 @@ function wireWorkout(equipmentNames, place) {
       stopRest();
       if (on) goToNextExercise(id); // everything is done: go to "Finish & save workout"
     }
+    saveProgress();
+    saveRest();
   }));
 
   // Build each how-to card only when it's opened
@@ -508,6 +533,7 @@ function wireWorkout(equipmentNames, place) {
     done.clear();
     delete sessionWeights[dayKey()];
     delete sessionReps[dayKey()];
+    saveProgress();
     stopRest();
     rerender();
   });
@@ -561,6 +587,7 @@ function wireWorkout(equipmentNames, place) {
       done.clear();
       delete sessionWeights[dayKey()];
     delete sessionReps[dayKey()];
+    saveProgress();
       stopRest();
       historyMessage = where === "account" ? "Workout saved to your account. Nice work!" : "Workout saved on this device. Nice work!";
       reportWeeksBack = 0; // open the report on this week
@@ -607,6 +634,15 @@ function restFinished() {
 }
 
 // ===== Rest timer =====
+// Saved too, so a refresh keeps counting down
+const REST_KEY = "day1-rest";
+function saveRest() {
+  try {
+    if (timerEl.hidden) localStorage.removeItem(REST_KEY);
+    else localStorage.setItem(REST_KEY, JSON.stringify({ end: restEnd, from: advanceFrom }));
+  } catch (e) {}
+}
+
 const timerEl = document.getElementById("rest-timer");
 const timerTime = document.getElementById("rest-time");
 const timerLabel = document.getElementById("rest-label");
@@ -646,18 +682,30 @@ function stopRest() {
   advanceFrom = null;
   clearInterval(restTick);
   timerEl.hidden = true;
+  saveRest();
 }
 
 document.getElementById("rest-minus").addEventListener("click", () => {
   restEnd = Math.max(Date.now(), restEnd - 15000);
+  saveRest();
   tickRest();
 });
 document.getElementById("rest-plus").addEventListener("click", () => {
   if (timerEl.classList.contains("done")) startRest(15);
   else { restEnd += 15000; tickRest(); }
+  saveRest();
 });
 document.getElementById("rest-skip").addEventListener("click", () => {
   const id = advanceFrom;
   stopRest();
   if (id) goToNextExercise(id);
 });
+
+// Carry on a rest that was running before a refresh
+try {
+  const rest = JSON.parse(localStorage.getItem(REST_KEY));
+  if (rest?.end > Date.now()) {
+    startRest((rest.end - Date.now()) / 1000);
+    advanceFrom = rest.from;
+  }
+} catch (e) {}

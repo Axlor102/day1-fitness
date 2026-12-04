@@ -7,9 +7,11 @@ const GYM_CHOICES = ["commercial", "home"];
 const TABS = ["home", "equipment", "workout", "history", "guide", "account"];
 const TAB_TITLES = { home: "Home", equipment: "Equipment", workout: "Workout", history: "History", guide: "Equipment Guide", account: "Account" };
 
-// Nothing is pre-selected: the visitor picks a gym type each time the app opens.
-// (Each gym type's equipment checklist is still saved separately in equipment.js.)
+// New visitors start with nothing selected. Once someone picks a gym, it's kept until they change it.
+const CHOICE_KEY = "day1-gym-choice";
 let gymChoice = null;
+try { gymChoice = localStorage.getItem(CHOICE_KEY); } catch (e) {}
+if (!GYM_CHOICES.includes(gymChoice)) gymChoice = null;
 
 // ===== Tabs =====
 // Each tab has its own address (#home, #equipment, #workout), so the phone's back button works
@@ -62,6 +64,7 @@ window.addEventListener("hashchange", () => showTab(currentTab()));
 form.addEventListener("change", (event) => {
   if (!GYM_CHOICES.includes(event.target.value)) return;
   gymChoice = event.target.value;
+  try { localStorage.setItem(CHOICE_KEY, gymChoice); } catch (e) {}
   setGymType(gymChoice);
   queueSettingsSync();
   homeAction.hidden = false;
@@ -100,9 +103,13 @@ function renderWorkout() {
 }
 
 // ===== Start up =====
-// Clear any choice the browser restored on reload, so neither card starts selected
+// Show the saved gym choice, or nothing for a new visitor
 form.reset();
-try { localStorage.removeItem("day1-gym-choice"); } catch (e) {} // old saved choice from earlier versions
+if (gymChoice) {
+  form.querySelector(`input[value="${gymChoice}"]`).checked = true;
+  homeAction.hidden = false;
+  setGymType(gymChoice);
+}
 showTab(currentTab(), { focus: false });
 
 // ===== Installable app: works offline once loaded =====

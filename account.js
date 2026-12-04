@@ -98,10 +98,15 @@ function localSettings() {
   };
 }
 
+// Remembers (even across a refresh) that this person has changes not yet saved to their account
+const UNSYNCED_KEY = "day1-unsynced";
+const hasUnsynced = () => readJSON(UNSYNCED_KEY)?.user === currentUser?.id;
+
 async function loadSettings() {
   const { data, error } = await sb.from("user_settings").select("*").eq("user_id", currentUser.id).maybeSingle();
   if (error) { syncState = "error"; return; }
-  if (!data) { await pushSettings(); return; } // new account: save what's on this device
+  // New account, or changes made just before a refresh: save what's on this device
+  if (!data || hasUnsynced()) { await pushSettings(); return; }
   applyingRemote = true;
   if (data.equipment?.commercial) writeJSON("day1-equipment-commercial", data.equipment.commercial);
   if (data.equipment?.home) writeJSON("day1-equipment-home", data.equipment.home);
@@ -123,6 +128,7 @@ async function pushSettings() {
   const user = currentUser;
   if (!user) return;
   syncState = "syncing";
+  const pending = readJSON(UNSYNCED_KEY)?.at;
   // Pick up body weights saved from another device first, so this save can't erase them
   const latest = await sb.from("user_settings").select("equipment").eq("user_id", user.id).maybeSingle();
   if (currentUser?.id !== user.id) return; // logged out meanwhile
@@ -136,6 +142,10 @@ async function pushSettings() {
     user_id: user.id, ...localSettings(), updated_at: new Date().toISOString(),
   });
   syncState = error ? "error" : "saved";
+  // All saved, unless something else changed in the meantime
+  if (!error && readJSON(UNSYNCED_KEY)?.at === pending) {
+    try { localStorage.removeItem(UNSYNCED_KEY); } catch (e) {}
+  }
   if (currentTab() === "account") renderAccount();
 }
 
@@ -143,6 +153,7 @@ async function pushSettings() {
 let syncTimer = null;
 function queueSettingsSync() {
   if (!currentUser || applyingRemote) return;
+  writeJSON(UNSYNCED_KEY, { user: currentUser.id, at: `${Date.now()}-${Math.random()}` });
   clearTimeout(syncTimer);
   syncTimer = setTimeout(pushSettings, 1500);
 }
