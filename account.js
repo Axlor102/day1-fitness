@@ -91,7 +91,7 @@ function writeJSON(key, value) {
 function localSettings() {
   return {
     // The workout type, height and body weights ride along in the equipment column so the database doesn't need a new column
-    equipment: { commercial: readJSON("day1-equipment-commercial"), home: readJSON("day1-equipment-home"), workoutType: wPrefs.focus, body: loadBody() },
+    equipment: { commercial: readJSON("day1-equipment-commercial"), home: readJSON("day1-equipment-home"), workoutType: wPrefs.focus, lastLifts: wPrefs.last, body: loadBody() },
     days_per_week: wPrefs.days,
     weights: wPrefs.weights,
     gym_type: typeof gymChoice !== "undefined" ? gymChoice : null,
@@ -107,6 +107,7 @@ async function loadSettings() {
   if (data.equipment?.home) writeJSON("day1-equipment-home", data.equipment.home);
   if (data.days_per_week) wPrefs.days = data.days_per_week;
   if (data.weights) wPrefs.weights = data.weights;
+  if (data.equipment?.lastLifts) wPrefs.last = data.equipment.lastLifts;
   if (data.equipment?.workoutType) wPrefs.focus = data.equipment.workoutType;
   normalizeWorkoutPrefs();
   saveWorkoutPrefs();

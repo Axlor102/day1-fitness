@@ -140,15 +140,20 @@ function reportWeek(weeksBack) {
   return { start: day(0), end: day(6) };
 }
 
-// Reps aren't recorded, so weight lifted is estimated from the fewest reps in each range
+// Weight x reps for every finished set. Workouts saved before reps were tracked use an estimate.
 const REPS_ESTIMATE = { compound: 8, isolation: 10 };
-function weightLifted(entry) {
-  return entry.exercises.reduce((sum, x) => {
-    if (x.id === "assisted-pullup") return sum; // that weight is help, not weight lifted
-    const weights = Array.isArray(x.sets) ? x.sets.filter((s) => s.done).map((s) => s.weight)
-      : Array(x.setsDone || 0).fill(x.weight); // older saved workouts
-    return sum + weights.reduce((a, b) => a + (b || 0), 0) * (REPS_ESTIMATE[x.type] || 8);
-  }, 0);
+function weightLifted(workouts) {
+  let lb = 0, estimated = false;
+  workouts.forEach((entry) => entry.exercises.forEach((x) => {
+    if (x.id === "assisted-pullup") return; // that weight is help, not weight lifted
+    const sets = Array.isArray(x.sets) ? x.sets.filter((s) => s.done) : Array(x.setsDone || 0).fill({ weight: x.weight });
+    sets.forEach((s) => {
+      if (!(s.weight > 0)) return;
+      if (!(s.reps > 0)) estimated = true;
+      lb += s.weight * (s.reps || REPS_ESTIMATE[x.type] || 8);
+    });
+  }));
+  return { lb: Math.round(lb), estimated };
 }
 
 function bodyWeightLine(weights, week) {
@@ -170,7 +175,7 @@ function drawWeeklyReport(list) {
   const days = list.map((e) => localDay(new Date(e.doneAt)));
   const workouts = list.filter((e, i) => days[i] >= week.start && days[i] <= week.end);
   const sets = workouts.reduce((n, e) => n + e.exercises.reduce((m, x) => m + (x.setsDone || 0), 0), 0);
-  const lifted = Math.round(workouts.reduce((n, e) => n + weightLifted(e), 0));
+  const { lb: lifted, estimated } = weightLifted(workouts);
   const earliest = [...days, ...weights.map((w) => w.date)].sort()[0];
 
   el.innerHTML = `
@@ -187,11 +192,11 @@ function drawWeeklyReport(list) {
     <dl class="report-list">
       <div><dt>Workouts</dt><dd><strong>${workouts.length}</strong></dd></div>
       <div><dt>Sets completed</dt><dd><strong>${sets}</strong></dd></div>
-      <div><dt>Weight lifted*</dt><dd>${lifted > 0 ? `<strong>about ${lifted.toLocaleString()} lb</strong> (${Math.round(lifted * LB_TO_KG).toLocaleString()} kg)` : "<strong>0 lb</strong>"}</dd></div>
+      <div><dt>Weight lifted${estimated ? "*" : ""}</dt><dd>${lifted > 0 ? `<strong>${estimated ? "about " : ""}${lifted.toLocaleString()} lb</strong> (${Math.round(lifted * LB_TO_KG).toLocaleString()} kg)` : "<strong>0 lb</strong>"}</dd></div>
       <div><dt>Body weight</dt><dd>${bodyWeightLine(weights, week)}</dd></div>
       ${body.height?.in > 0 ? `<div><dt>Height</dt><dd>${heightText(body.height.in)}</dd></div>` : ""}
     </dl>
-    <p class="muted small">*Estimated with 8 reps for each compound set and 10 for each isolation set.</p>`;
+    <p class="muted small">${estimated ? "*Some workouts were saved before reps were tracked, so this is an estimate." : "Weight lifted is the weight × reps of every finished set."}</p>`;
 
   el.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => {
     reportWeeksBack = Math.max(0, reportWeeksBack + Number(b.dataset.step));

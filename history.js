@@ -175,14 +175,18 @@ function historyItem(e) {
   </li>`;
 }
 
-// "45, 50, 50 lb (20.4–22.7 kg)" for the sets that were done; older saved workouts have one weight
+// "45 lb × 12, 50 lb × 8 (20.4–22.7 kg)" for the sets that were done.
+// Older saved workouts have weights without reps, or one weight for the whole exercise.
 function setWeightsText(x) {
-  const list = Array.isArray(x.sets) ? x.sets.filter((s) => s.done && s.weight > 0).map((s) => s.weight)
-    : x.weight > 0 ? [x.weight] : [];
-  if (!list.length) return "";
-  const lo = Math.min(...list), hi = Math.max(...list);
+  const sets = Array.isArray(x.sets) ? x.sets.filter((s) => s.done) : x.weight > 0 ? [{ weight: x.weight }] : [];
+  const weights = sets.map((s) => s.weight).filter((w) => w > 0);
+  if (!weights.length) {
+    const reps = sets.map((s) => s.reps).filter((r) => r > 0);
+    return reps.length ? ` · ${reps.join(", ")} ${x.timed ? "sec" : "reps"}` : "";
+  }
+  const lo = Math.min(...weights), hi = Math.max(...weights);
   const kg = lo === hi ? `${lbToKg(lo)} kg` : `${lbToKg(lo)}–${lbToKg(hi)} kg`;
-  return ` · ${list.join(", ")} lb (${kg})`;
+  return ` · ${sets.map((s) => `${s.weight} lb${s.reps > 0 ? ` × ${s.reps}` : ""}`).join(", ")} (${kg})`;
 }
 
 // ===== Progress chart: one line, heaviest set per workout for one exercise =====
