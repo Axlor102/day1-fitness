@@ -1556,3 +1556,20 @@ main { padding-bottom: 40px; }
 .exercise-card { scroll-margin-top: calc(80px + var(--safe-top)); transition: border-color 0.2s, box-shadow 0.2s; }
 .exercise-card:focus { outline: none; }
 .exercise-card.complete { border-color: var(--blue); box-shadow: 0 0 0 3px var(--glow); }
+
+/* Weight box: "lb" with the kg amount underneath, so "kg" is never cut off on phones */
+.set-line { gap: 8px; padding-left: 10px; }
+.set-weight { display: grid; grid-template-columns: auto 1fr; column-gap: 6px; align-items: center; line-height: 1.2; }
+.set-weight input { grid-row: 1 / 3; width: 70px; padding-inline: 8px; }
+.set-weight .unit { align-self: end; }
+.set-weight .kg { align-self: start; overflow: visible; font-size: 0.8rem; }
+.set-weight .kg:empty { display: none; }
+.set-weight:has(.kg:empty) .unit { grid-row: 1 / 3; align-self: center; }
+.set-line .set-btn { min-width: 76px; padding-inline: 6px; }
+@media (max-width: 350px) {
+  .exercise-card { padding: 12px 8px; }
+  .set-line { gap: 5px; padding: 5px; }
+  .set-weight input { width: 58px; padding-inline: 5px; }
+  .set-label { font-size: 0.85rem; }
+  .set-line .set-btn { min-width: 68px; font-size: 0.9rem; }
+}
