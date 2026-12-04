@@ -1616,3 +1616,6 @@ main { padding-bottom: 40px; }
 .report-list dd { margin: 0; text-align: right; }
 .report-list a { color: var(--blue-text); font-weight: 600; }
 .report-panel > .small { margin: 0; }
+
+/* "Workout saved" message at the top of History */
+.saved-note { margin: 0 0 16px; padding: 12px 16px; border-radius: 14px; background: var(--blue); color: var(--on-blue); font-weight: 600; text-align: center; }

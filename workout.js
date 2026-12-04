@@ -202,7 +202,6 @@ function saveWorkoutPrefs() {
   if (typeof queueSettingsSync === "function") queueSettingsSync(); // copy to the account, if signed in
 }
 
-let finishMessage = ""; // shown after a workout is saved
 
 // Which sets are ticked and the weights typed in, per workout day, for this visit
 const setsDone = {};
@@ -313,7 +312,7 @@ function renderWorkoutPlan(equipmentNames, place) {
 
     <div class="plan-footer">
       <button type="button" class="btn btn-block" id="finish-workout">Finish &amp; save workout</button>
-      <p class="status" id="finish-status" role="status">${finishMessage}</p>
+      <p class="status" id="finish-status" role="status"></p>
       <button type="button" class="btn btn-outline" id="reset-sets">Start this workout over</button>
       <p class="muted small">New to lifting? Start light until the movement feels comfortable. Then pick a weight that gets hard around rep 6 or 7 with good form. When you reach 10 reps, the app will suggest a heavier weight. Weights are in pounds (lb); the kilogram (kg) amount is shown next to each one.</p>
     </div>`;
@@ -419,9 +418,6 @@ function wireWorkout(equipmentNames, place) {
       done.size === totalSets && totalSets ? "Workout complete. Nice work!" : `${done.size} of ${totalSets} sets done`;
   };
   updateProgress();
-  const clearFinishMessage = () => {
-    if (finishMessage) { finishMessage = ""; document.getElementById("finish-status").textContent = ""; }
-  };
 
   // Recommend a weight from the most recent finished set of an exercise
   const updateTip = (id) => {
@@ -487,7 +483,7 @@ function wireWorkout(equipmentNames, place) {
     }
     b.setAttribute("aria-pressed", String(on));
     if (on) done.add(b.dataset.set); else done.delete(b.dataset.set);
-    clearFinishMessage();
+    document.getElementById("finish-status").textContent = "";
     updateProgress();
     updateTip(id);
     if (on && done.size < totalSets) {
@@ -512,7 +508,6 @@ function wireWorkout(equipmentNames, place) {
     done.clear();
     delete sessionWeights[dayKey()];
     delete sessionReps[dayKey()];
-    finishMessage = "";
     stopRest();
     rerender();
   });
@@ -567,10 +562,10 @@ function wireWorkout(equipmentNames, place) {
       delete sessionWeights[dayKey()];
     delete sessionReps[dayKey()];
       stopRest();
-      finishMessage = where === "account"
-        ? `Saved to your account. <a href="#history">See your history</a>`
-        : `Saved on this device. <a href="#history">See your history</a>`;
+      historyMessage = where === "account" ? "Workout saved to your account. Nice work!" : "Workout saved on this device. Nice work!";
+      reportWeeksBack = 0; // open the report on this week
       rerender();
+      if (currentTab() === "workout") location.hash = "#history"; // show the overview
     } catch (err) {
       e.currentTarget.disabled = false;
       status.textContent = "Couldn't save. Check your internet connection and try again.";

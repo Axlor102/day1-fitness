@@ -61,6 +61,7 @@ async function migrateLocalHistory() {
 // ===== Render =====
 const historyEl = document.getElementById("history-content");
 let chartExercise = null;
+let historyMessage = ""; // shown once after a workout is saved
 let historyCache = [];
 
 const fmtDate = (iso, opts = { month: "short", day: "numeric" }) => new Date(iso).toLocaleDateString(undefined, opts);
@@ -79,6 +80,8 @@ async function renderHistory() {
   }
 
   const list = historyCache;
+  const saved = historyMessage ? `<p class="saved-note" role="status">✓ ${historyMessage}</p>` : "";
+  historyMessage = "";
   const guestBanner = !currentUser && accountsAvailable
     ? `<div class="note" role="note"><p><strong>Saved on this device only.</strong> <a href="#account">Create a free account</a> to keep your history on any phone or computer.</p></div>`
     : "";
@@ -116,6 +119,7 @@ async function renderHistory() {
 
   historyEl.innerHTML = `
     <div class="page-intro"><span class="step">Progress</span><h1 class="headline" tabindex="-1">Your history</h1></div>
+    ${saved}
     ${guestBanner}
     ${report}
     <div class="stat-row">
