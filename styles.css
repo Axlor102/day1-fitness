@@ -1551,3 +1551,8 @@ body[data-tab="workout"] main { padding-bottom: 120px; }
 .preview-credit a, .guide-credit a { color: inherit; text-decoration: underline; text-decoration-color: var(--blue-line); }
 /* No footer anymore: keep the last content clear of the bottom tab bar */
 main { padding-bottom: 40px; }
+
+/* An exercise with all its sets done gets a blue outline */
+.exercise-card { scroll-margin-top: calc(80px + var(--safe-top)); transition: border-color 0.2s, box-shadow 0.2s; }
+.exercise-card:focus { outline: none; }
+.exercise-card.complete { border-color: var(--blue); box-shadow: 0 0 0 3px var(--glow); }

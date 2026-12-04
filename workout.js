@@ -318,7 +318,7 @@ function exerciseCard(id, index, done, weights) {
     </div>`;
   }).join("");
 
-  return `<li class="exercise-card">
+  return `<li class="exercise-card" data-exercise="${id}" tabindex="-1">
     <div class="exercise-head">
       <span class="exercise-num" aria-hidden="true">${index + 1}</span>
       <div>
@@ -362,6 +362,7 @@ function wireWorkout(equipmentNames, place) {
   const weights = sessionWeights[dayKey()];
   const totalSets = planEl.querySelectorAll(".set-btn").length;
   const updateProgress = () => {
+    planEl.querySelectorAll(".exercise-card").forEach((card) => card.classList.toggle("complete", isCardComplete(card)));
     planEl.querySelector(".progress-bar span").style.width = `${totalSets ? (done.size / totalSets) * 100 : 0}%`;
     document.getElementById("progress-text").textContent =
       done.size === totalSets && totalSets ? "Workout complete. Nice work!" : `${done.size} of ${totalSets} sets done`;
@@ -410,8 +411,14 @@ function wireWorkout(equipmentNames, place) {
     if (on) done.add(b.dataset.set); else done.delete(b.dataset.set);
     clearFinishMessage();
     updateProgress();
-    if (on && done.size < totalSets) startRest(Number(b.dataset.rest));
-    else stopRest();
+    if (on && done.size < totalSets) {
+      startRest(Number(b.dataset.rest));
+      // All sets of this exercise done: move on once the rest is over (or skipped)
+      if (isCardComplete(b.closest(".exercise-card"))) advanceFrom = id;
+    } else {
+      stopRest();
+      if (on) goToNextExercise(id); // everything is done: go to "Finish & save workout"
+    }
   }));
 
   // Build each how-to card only when it's opened
@@ -480,6 +487,39 @@ function wireWorkout(equipmentNames, place) {
   });
 }
 
+// ===== Moving on to the next exercise =====
+let advanceFrom = null; // the exercise just completed, waiting for its rest to end
+
+const isCardComplete = (card) =>
+  [...card.querySelectorAll(".set-btn")].every((b) => b.getAttribute("aria-pressed") === "true");
+
+// Scroll to the next unfinished exercise below, or back up to the first unfinished one.
+// When every exercise is finished, go to the "Finish & save workout" button.
+function goToNextExercise(id) {
+  if (currentTab() !== "workout") return;
+  // Already typing a weight for another exercise? Don't pull the screen away
+  const typingIn = document.activeElement?.closest?.(".set-weight input")?.dataset.ex;
+  if (typingIn && typingIn !== id) return;
+
+  const cards = [...planEl.querySelectorAll(".exercise-card")];
+  const from = cards.findIndex((card) => card.dataset.exercise === id);
+  if (from < 0) return;
+  const next = [...cards.slice(from + 1), ...cards.slice(0, from)].find((card) => !isCardComplete(card));
+  if (next) {
+    next.focus({ preventScroll: true });
+    next.scrollIntoView({ behavior: smoothScroll(), block: "start" });
+  } else {
+    document.getElementById("finish-workout").scrollIntoView({ behavior: smoothScroll(), block: "center" });
+  }
+}
+
+// The rest ended or was skipped
+function restFinished() {
+  const id = advanceFrom;
+  advanceFrom = null;
+  if (id) goToNextExercise(id);
+}
+
 // ===== Rest timer =====
 const timerEl = document.getElementById("rest-timer");
 const timerTime = document.getElementById("rest-time");
@@ -493,6 +533,7 @@ function formatTime(sec) {
 }
 
 function startRest(seconds) {
+  advanceFrom = null;
   restEnd = Date.now() + seconds * 1000;
   timerEl.hidden = false;
   timerEl.classList.remove("done");
@@ -511,10 +552,12 @@ function tickRest() {
     timerLabel.textContent = "Rest's over. Next set!";
     timerTime.textContent = "0:00";
     navigator.vibrate?.([200, 100, 200]);
+    restFinished();
   }
 }
 
 function stopRest() {
+  advanceFrom = null;
   clearInterval(restTick);
   timerEl.hidden = true;
 }
@@ -527,4 +570,8 @@ document.getElementById("rest-plus").addEventListener("click", () => {
   if (timerEl.classList.contains("done")) startRest(15);
   else { restEnd += 15000; tickRest(); }
 });
-document.getElementById("rest-skip").addEventListener("click", stopRest);
+document.getElementById("rest-skip").addEventListener("click", () => {
+  const id = advanceFrom;
+  stopRest();
+  if (id) goToNextExercise(id);
+});
