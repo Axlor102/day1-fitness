@@ -83,15 +83,19 @@ async function renderHistory() {
     ? `<div class="note" role="note"><p><strong>Saved on this device only.</strong> <a href="#account">Create a free account</a> to keep your history on any phone or computer.</p></div>`
     : "";
 
+  const report = `<section class="panel report-panel" id="weekly-report" aria-labelledby="report-title"></section>`;
+
   if (!list.length) {
     historyEl.innerHTML = `
       <div class="page-intro"><span class="step">Progress</span><h1 class="headline" tabindex="-1">Your history</h1></div>
       ${guestBanner}
+      ${bodyWeights(loadBody()).length ? report : ""}
       <div class="empty-state">
         <h2>No workouts yet</h2>
         <p class="subhead">When you finish a workout, tap <strong>Finish &amp; save workout</strong> at the bottom of the Workout tab. It will show up here.</p>
         <a class="btn" href="#workout">Go to your workout</a>
       </div>`;
+    drawWeeklyReport(list);
     return;
   }
 
@@ -113,6 +117,7 @@ async function renderHistory() {
   historyEl.innerHTML = `
     <div class="page-intro"><span class="step">Progress</span><h1 class="headline" tabindex="-1">Your history</h1></div>
     ${guestBanner}
+    ${report}
     <div class="stat-row">
       <div class="stat"><span class="stat-num">${list.length}</span><span class="stat-label">workouts done</span></div>
       <div class="stat"><span class="stat-num">${thisWeek}</span><span class="stat-label">in the last 7 days</span></div>
@@ -121,7 +126,7 @@ async function renderHistory() {
 
     <section class="panel chart-panel" aria-labelledby="chart-title">
       <div class="chart-head">
-        <h2 id="chart-title">Weight progress</h2>
+        <h2 id="chart-title">Lifting progress</h2>
         ${charted.size ? `<label class="chart-pick"><span class="visually-hidden">Exercise</span>
           <select id="chart-exercise">${[...charted].map(([id, c]) => `<option value="${id}" ${id === chartExercise ? "selected" : ""}>${escH(c.name)}</option>`).join("")}</select></label>` : ""}
       </div>
@@ -132,6 +137,8 @@ async function renderHistory() {
       <h2 id="past-title">Past workouts</h2>
       <ol class="history-list">${list.map(historyItem).join("")}</ol>
     </section>`;
+
+  drawWeeklyReport(list);
 
   const area = document.getElementById("chart-area");
   const draw = () => drawProgressChart(area, chartExercise ? charted.get(chartExercise) : null);

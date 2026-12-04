@@ -235,6 +235,8 @@ function renderWorkoutPlan(equipmentNames, place) {
       <p class="subhead">Built from the ${equipmentNames.length} pieces of equipment you confirmed.</p>
     </div>
 
+    ${bodyPanel()}
+
     <div class="plan-controls">
       <div class="plan-control">
         <span class="control-label" id="type-label">Workout type</span>
@@ -276,6 +278,7 @@ function renderWorkoutPlan(equipmentNames, place) {
       <p class="muted small">New to lifting? Start light: pick a weight you could lift a few more times than the reps listed. Add a little weight when all 3 sets feel easy. Weights are in pounds (lb); the kilogram (kg) amount is shown next to each one.</p>
     </div>`;
 
+  wireBodyPanel();
   wireWorkout(equipmentNames, place);
 }
 

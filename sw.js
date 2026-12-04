@@ -2,7 +2,7 @@
 // Bump VERSION whenever you change the site so phones pick up the new files.
 // Code (pages, scripts, styles) always comes fresh from the server when online, so a phone
 // can never mix old and new files. Photos and icons come from the saved copy for speed.
-const VERSION = "day1-v11";
+const VERSION = "day1-v12";
 
 const APP_FILES = [
   "./",
@@ -15,6 +15,7 @@ const APP_FILES = [
   "workout.js",
   "config.js",
   "account.js",
+  "body.js",
   "history.js",
   "vendor/supabase.js",
   "photos.js",

@@ -1573,3 +1573,52 @@ main { padding-bottom: 40px; }
   .set-label { font-size: 0.85rem; }
   .set-line .set-btn { min-width: 68px; font-size: 0.9rem; }
 }
+
+/* ===== Height & weight box (Workout tab) and weekly report (History tab) ===== */
+.body-panel { padding: 14px 16px; margin-bottom: 16px; }
+.body-panel summary { cursor: pointer; }
+.body-title { font-weight: 700; }
+#body-summary { display: block; margin-top: 2px; }
+#body-form { display: grid; gap: 12px; margin-top: 14px; justify-items: start; }
+#body-form .status { margin: 0; }
+.body-field { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.body-label { flex-basis: 100%; font-weight: 600; }
+.body-inputs { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 600; }
+.body-inputs input {
+  width: 60px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+}
+.body-inputs input.wide { width: 92px; }
+.body-inputs input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+.body-inputs input::placeholder { color: var(--muted); opacity: 0.6; }
+.body-metric { color: var(--muted); white-space: nowrap; }
+
+.report-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.report-head p { margin: 0; }
+.report-nav { display: flex; gap: 6px; }
+.report-nav button {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--blue-text);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.report-nav button:disabled { opacity: 0.35; cursor: default; }
+.report-list { margin: 12px 0; }
+.report-list > div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--border); }
+.report-list dt { flex-shrink: 0; color: var(--muted); }
+.report-list dd { margin: 0; text-align: right; }
+.report-list a { color: var(--blue-text); font-weight: 600; }
+.report-panel > .small { margin: 0; }

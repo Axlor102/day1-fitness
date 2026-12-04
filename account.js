@@ -65,6 +65,7 @@ let signedInOnce = null;
 async function onSignedIn() {
   if (signedInOnce === currentUser.id) return; // already loaded for this person
   signedInOnce = currentUser.id;
+  moveGuestBody();
   await migrateLocalHistory();
   await loadSettings();
   refreshViews();
@@ -89,8 +90,8 @@ function writeJSON(key, value) {
 
 function localSettings() {
   return {
-    // The workout type rides along in the equipment column so the database doesn't need a new column
-    equipment: { commercial: readJSON("day1-equipment-commercial"), home: readJSON("day1-equipment-home"), workoutType: wPrefs.focus },
+    // The workout type, height and body weights ride along in the equipment column so the database doesn't need a new column
+    equipment: { commercial: readJSON("day1-equipment-commercial"), home: readJSON("day1-equipment-home"), workoutType: wPrefs.focus, body: loadBody() },
     days_per_week: wPrefs.days,
     weights: wPrefs.weights,
     gym_type: typeof gymChoice !== "undefined" ? gymChoice : null,
@@ -111,13 +112,27 @@ async function loadSettings() {
   saveWorkoutPrefs();
   applyingRemote = false;
   syncState = "saved";
+  // Height and body weights are combined, never replaced; send back anything the account was missing
+  const merged = mergeBody(loadBody(), data.equipment?.body);
+  storeBody(merged);
+  if (JSON.stringify(merged) !== JSON.stringify(mergeBody(data.equipment?.body, null))) queueSettingsSync();
 }
 
 async function pushSettings() {
-  if (!currentUser) return;
+  const user = currentUser;
+  if (!user) return;
   syncState = "syncing";
+  // Pick up body weights saved from another device first, so this save can't erase them
+  const latest = await sb.from("user_settings").select("equipment").eq("user_id", user.id).maybeSingle();
+  if (currentUser?.id !== user.id) return; // logged out meanwhile
+  if (latest.error) {
+    syncState = "error";
+    if (currentTab() === "account") renderAccount();
+    return;
+  }
+  storeBody(mergeBody(loadBody(), latest.data?.equipment?.body));
   const { error } = await sb.from("user_settings").upsert({
-    user_id: currentUser.id, ...localSettings(), updated_at: new Date().toISOString(),
+    user_id: user.id, ...localSettings(), updated_at: new Date().toISOString(),
   });
   syncState = error ? "error" : "saved";
   if (currentTab() === "account") renderAccount();
@@ -197,7 +212,7 @@ function renderAccount() {
       </section>
       <section class="panel account-panel danger">
         <h2>Delete my workout history</h2>
-        <p class="muted">Removes every saved workout from your account. This can't be undone.</p>
+        <p class="muted">Removes every saved workout, your height and your body weights from your account. This can't be undone.</p>
         ${confirmDelete
           ? `<div class="account-actions"><button type="button" class="btn btn-danger" id="delete-yes">Yes, delete everything</button>
              <button type="button" class="btn btn-outline" id="delete-no">Cancel</button></div>`
@@ -214,6 +229,7 @@ function renderAccount() {
     document.getElementById("delete-no")?.addEventListener("click", () => { confirmDelete = false; renderAccount(); });
     document.getElementById("delete-yes")?.addEventListener("click", async () => {
       const { error } = await sb.from("workouts").delete().eq("user_id", currentUser.id);
+      if (!error) { clearBody(); await pushSettings(); }
       confirmDelete = false;
       accountMessage = error ? friendlyError(error) : "Your workout history was deleted.";
       renderAccount();
@@ -242,7 +258,7 @@ function renderAccount() {
       ${login ? `<button type="button" class="link-btn forgot" id="forgot">Forgot password?</button>` : `<p class="muted small">At least 8 characters.</p>`}
       <button type="submit" class="btn btn-block" id="auth-submit">${login ? "Log in" : "Create account"}</button>
       <p class="status" role="status" id="auth-status">${esc(accountMessage)}</p>
-      ${login ? "" : `<p class="muted small">We store your email, name and workout data so you can log in from any device. You can delete your history any time.</p>`}
+      ${login ? "" : `<p class="muted small">We store your email, name, workout data, and your height and weight if you enter them, so you can log in from any device. You can delete your history any time.</p>`}
     </form>
     <p class="muted center small">No account? You can still use everything. Your progress is saved on this device.</p>`;
 
