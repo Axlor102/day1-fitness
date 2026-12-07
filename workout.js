@@ -319,6 +319,11 @@ function renderWorkoutPlan(equipmentNames, place) {
       ${notes.map((n) => `<p class="plan-note">${n}</p>`).join("")}
     </div>
 
+    <div class="note start-light" role="note">
+      <svg class="note-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><rect x="11" y="10" width="2" height="7" rx="1" class="note-icon-mark"/><circle cx="12" cy="7" r="1.3" class="note-icon-mark"/></svg>
+      <p><strong>Start light to stay safe.</strong> In your first workouts, use a light weight so you can learn each movement and find the weight range that's right for you. This helps you avoid injuries. Once you know your target range, a weight that feels hard around rep 6 or 7 with good form, increase the weight a little from set to set to reach it.</p>
+    </div>
+
     ${section("Compound lifts", "Big moves that use several muscles. Do these first while you're fresh.", compound, 0, done, weights, reps)}
     ${section("Isolation exercises", "Smaller moves that focus on one muscle.", isolation, compound.length, done, weights, reps)}
 
@@ -326,7 +331,7 @@ function renderWorkoutPlan(equipmentNames, place) {
       <button type="button" class="btn btn-block" id="finish-workout">Finish &amp; save workout</button>
       <p class="status" id="finish-status" role="status"></p>
       <button type="button" class="btn btn-outline" id="reset-sets">Start this workout over</button>
-      <p class="muted small">New to lifting? Start light until the movement feels comfortable. Then pick a weight that gets hard around rep 6 or 7 with good form. When you reach 10 reps, the app will suggest a heavier weight. Weights are in pounds (lb); the kilogram (kg) amount is shown next to each one.</p>
+      <p class="muted small">When you reach 10 reps, the app will suggest a heavier weight. Weights are in pounds (lb); the kilogram (kg) amount is shown next to each one.</p>
     </div>`;
 
   wireBodyPanel();
