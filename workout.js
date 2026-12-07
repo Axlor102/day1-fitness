@@ -321,7 +321,7 @@ function renderWorkoutPlan(equipmentNames, place) {
 
     <div class="note start-light" role="note">
       <svg class="note-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><rect x="11" y="10" width="2" height="7" rx="1" class="note-icon-mark"/><circle cx="12" cy="7" r="1.3" class="note-icon-mark"/></svg>
-      <p><strong>Start light to stay safe.</strong> In your first workouts, use a light weight so you can learn each movement and find the weight range that's right for you. This helps you avoid injuries. Once you know your target range, a weight that feels hard around rep 6 or 7 with good form, increase the weight a little from set to set to reach it.</p>
+      <p><strong>Start light to stay safe.</strong> In your first workouts, use a light weight so you can learn each movement and find the weight range that's right for you. This helps you avoid injuries. Once you know your target range, a weight that feels hard around rep 6 or 7 with good form is your goal. Then, increase the weight a little from set to set to increase your strength.</p>
     </div>
 
     ${section("Compound lifts", "Big moves that use several muscles. Do these first while you're fresh.", compound, 0, done, weights, reps)}
