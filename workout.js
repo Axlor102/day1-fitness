@@ -23,12 +23,9 @@ const EXERCISES = {
   "smith-squat": { card: "Smith Machine Squat", type: "compound", needs: [["Smith Machine"]], weight: true },
   "leg-press": { card: "Leg Press", type: "compound", needs: [["Leg Press"]], weight: true },
   "goblet-squat": { card: "Goblet Squat", type: "compound", needs: [["Kettlebells", "Dumbbells", "Adjustable Dumbbells"]], weight: true },
-  "med-ball-squat": { card: "Medicine Ball Squat to Press", type: "compound", needs: [["Medicine Balls", "Medicine Ball"]], weight: true },
   "banded-squat": { card: "Banded Squat", type: "compound", needs: [["Mini Loop Bands"]], weight: false },
-  "ball-squat": { card: "Ball Wall Squat", type: "compound", needs: [["Stability Ball"]], weight: false },
   "bw-squat": { card: "Bodyweight Squat", type: "compound", needs: [], weight: false },
   "deadlift": { card: "Barbell Deadlift", type: "compound", needs: [["Barbells", "Barbell"]], weight: true },
-  "step-up": { card: "Step-Up", type: "compound", needs: [["Sturdy Chair or Step"]], weight: false },
   "lunge": { card: "Reverse Lunge", type: "compound", needs: [], weight: false },
   "db-bench": { card: "Dumbbell Bench Press", type: "compound", needs: [["Flat Bench", "Adjustable Bench"], ["Dumbbells", "Adjustable Dumbbells"]], weight: true },
   "incline-press": { card: "Incline Dumbbell Press", type: "compound", needs: [["Adjustable Bench"], ["Dumbbells", "Adjustable Dumbbells"]], weight: true },
@@ -60,10 +57,10 @@ const EXERCISES = {
 
 // ===== Movement slots: what each day trains, best choice first =====
 const SLOTS = {
-  squat: ["back-squat", "smith-squat", "leg-press", "goblet-squat", "med-ball-squat", "banded-squat", "ball-squat", "bw-squat"],
-  squatAlt: ["leg-press", "goblet-squat", "smith-squat", "back-squat", "med-ball-squat", "banded-squat", "ball-squat", "bw-squat"],
+  squat: ["back-squat", "smith-squat", "leg-press", "goblet-squat", "banded-squat", "bw-squat"],
+  squatAlt: ["leg-press", "goblet-squat", "smith-squat", "back-squat", "banded-squat", "bw-squat"],
   hinge: ["deadlift", "glute-bridge"],
-  singleLeg: ["step-up", "lunge"],
+  singleLeg: ["lunge"],
   push: ["db-bench", "chest-press", "cable-press", "incline-press", "push-up"],
   pushAlt: ["incline-press", "chest-press", "db-bench", "cable-press", "push-up"],
   press: ["shoulder-press", "db-press"],

@@ -2,7 +2,7 @@
 // Bump VERSION whenever you change the site so phones pick up the new files.
 // Code (pages, scripts, styles) always comes fresh from the server when online, so a phone
 // can never mix old and new files. Photos and icons come from the saved copy for speed.
-const VERSION = "day1-v16";
+const VERSION = "day1-v17";
 
 const APP_FILES = [
   "./",
@@ -49,17 +49,13 @@ const APP_FILES = [
   "images/decline-bench.jpg",
   "images/dip-station.jpg",
   "images/dumbbells.jpg",
-  "images/elliptical.jpg",
-  "images/exercise-bike.jpg",
   "images/ez-bar.jpg",
   "images/flat-bench.jpg",
-  "images/foam-roller.jpg",
   "images/functional-trainer.jpg",
   "images/ghd.jpg",
   "images/grip.jpg",
   "images/hack-squat.jpg",
   "images/hip-abductor.jpg",
-  "images/jump-rope.jpg",
   "images/kettlebell.jpg",
   "images/landmine.jpg",
   "images/lat-pulldown.jpg",
@@ -69,7 +65,6 @@ const APP_FILES = [
   "images/lifting-belt.jpg",
   "images/massage-gun.jpg",
   "images/mat.jpg",
-  "images/medicine-ball.jpg",
   "images/parallettes.jpg",
   "images/pec-deck.jpg",
   "images/plate-tree.jpg",
@@ -80,17 +75,13 @@ const APP_FILES = [
   "images/punching-bag.jpg",
   "images/pushup-handles.jpg",
   "images/rings.jpg",
-  "images/rower.jpg",
   "images/sandbag.jpg",
   "images/shoulder-press-machine.jpg",
   "images/ski-erg.jpg",
   "images/smith.jpg",
   "images/spin-bike.jpg",
-  "images/stability-ball.jpg",
-  "images/step.jpg",
   "images/t-bar-row.jpg",
   "images/trap-bar.jpg",
-  "images/treadmill.jpg",
   "images/tricep-machine.jpg",
   "images/trx.jpg",
   "images/weight-vest.jpg",

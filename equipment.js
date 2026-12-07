@@ -20,12 +20,6 @@ const COMMERCIAL_CATEGORIES = [
     "Leg Press", "Leg Extension Machine", "Leg Curl Machine",
     "Hip Abductor / Adductor Machine", "Calf Raise Machine",
   ]},
-  { name: "Cardio", items: [
-    "Treadmill", "Stationary Bike", "Elliptical", "Rowing Machine", "Stair Climber",
-  ]},
-  { name: "Accessories & Functional", items: [
-    "Exercise Mats", "Resistance Bands", "Stability Ball", "Foam Roller", "Medicine Balls",
-  ]},
 ];
 
 // ===== Equipment common in home gyms (a shorter list) =====
@@ -39,12 +33,6 @@ const HOME_CATEGORIES = [
   { name: "Bands & Bodyweight", items: [
     "Bodyweight Only (No Equipment)", "Resistance Bands", "Mini Loop Bands",
     "Exercise Mat", "Suspension Trainer (TRX)",
-  ]},
-  { name: "Cardio", items: [
-    "Treadmill", "Stationary Bike", "Rowing Machine", "Jump Rope",
-  ]},
-  { name: "Accessories", items: [
-    "Stability Ball", "Foam Roller", "Medicine Ball", "Sturdy Chair or Step",
   ]},
 ];
 
@@ -257,18 +245,14 @@ const PHOTO_FOR = {
   "Leg Press": "leg-press", "Leg Extension Machine": "leg-extension", "Leg Curl Machine": "leg-curl",
   "Hack Squat Machine": "hack-squat", "Belt Squat Machine": "belt-squat",
   "Hip Abductor / Adductor Machine": "hip-abductor", "Calf Raise Machine": "calf-raise",
-  "Seated Calf Raise Machine": "calf-raise", "Hip Thrust / Glute Machine": "glute-machine", "Hip Thrust Bench": "glute-machine",
-  "Treadmill": "treadmill", "Stationary Bike": "exercise-bike", "Spin Bike": "spin-bike", "Recumbent Bike": "recumbent",
-  "Elliptical": "elliptical", "Rowing Machine": "rower", "Stair Climber": "stair-climber", "Mini Stepper": "mini-stepper",
+  "Seated Calf Raise Machine": "calf-raise", "Hip Thrust / Glute Machine": "glute-machine", "Hip Thrust Bench": "glute-machine", "Spin Bike": "spin-bike", "Recumbent Bike": "recumbent", "Mini Stepper": "mini-stepper",
   "Air Bike": "air-bike", "Ski Erg": "ski-erg", "Vertical Climber": "vertical-climber",
-  "Resistance Bands": "bands", "Mini Loop Bands": "mini-bands", "Medicine Balls": "medicine-ball",
-  "Medicine Ball": "medicine-ball", "Slam Ball": "medicine-ball", "Stability Ball": "stability-ball", "Bosu Ball": "bosu",
-  "Foam Roller": "foam-roller", "Plyo Box": "plyo-box", "Battle Ropes": "battle-ropes",
+  "Resistance Bands": "bands", "Mini Loop Bands": "mini-bands", "Bosu Ball": "bosu", "Plyo Box": "plyo-box", "Battle Ropes": "battle-ropes",
   "Suspension Trainer (TRX)": "trx", "Ab Roller": "ab-roller", "Exercise Mats": "mat", "Exercise Mat": "mat",
   "Yoga Mat": "mat", "Yoga Blocks": "yoga-blocks", "Weight Sled": "sled", "Punching Bag": "punching-bag",
-  "Gymnastic Rings": "rings", "Jump Rope": "jump-rope", "Agility Ladder": "agility-ladder", "Agility Cones": "cones",
+  "Gymnastic Rings": "rings", "Agility Ladder": "agility-ladder", "Agility Cones": "cones",
   "Parallettes / Dip Bars": "parallettes", "Push-Up Handles": "pushup-handles",
-  "Bodyweight Only (No Equipment)": "bodyweight", "Sturdy Chair or Step": "step", "Weight Vest": "weight-vest",
+  "Bodyweight Only (No Equipment)": "bodyweight", "Weight Vest": "weight-vest",
   "Sandbag": "sandbag", "Ankle Weights": "ankle-weights", "Steel Mace": "mace", "Clubbells": "clubbell",
   "Dip Belt": "dip-belt", "Lifting Belt": "lifting-belt", "Lifting Straps": "lifting-straps", "Grip Trainer": "grip",
   "Balance Board": "balance-board", "Climbing Rope": "climbing-rope", "Massage Gun": "massage-gun",
