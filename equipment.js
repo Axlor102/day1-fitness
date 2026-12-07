@@ -174,7 +174,7 @@ function makeChip(item) {
   return label;
 }
 
-// A chip plus its picture button. Pictures pop up on mouse hover, keyboard focus, or press-and-hold on touch screens (if turned on).
+// A chip plus its picture button. The button opens the photo; with a mouse, hovering shows it too.
 function makeChipGroup(item) {
   const group = document.createElement("span");
   group.className = "chip-group";
@@ -184,7 +184,7 @@ function makeChipGroup(item) {
   const photo = photoFor(item.name);
   if (photo) {
     chip.addEventListener("pointerenter", (e) => {
-      if (e.pointerType === "mouse" && picturesOn) showPreview(item.name, photo, chip);
+      if (e.pointerType === "mouse") showPreview(item.name, photo, chip);
     });
     chip.addEventListener("pointerleave", (e) => {
       // Short delay so the mouse can move onto the picture to click "See in guide"
@@ -193,14 +193,13 @@ function makeChipGroup(item) {
     const box = chip.querySelector("input");
     box.addEventListener("focus", () => {
       // Only for keyboard users: focus that comes from a tap or click shouldn't pop up the picture
-      if (picturesOn && box.matches(":focus-visible") && Date.now() - lastPointerDown > 600) {
+      if (box.matches(":focus-visible") && Date.now() - lastPointerDown > 600) {
         showPreview(item.name, photo, chip);
       }
     });
     box.addEventListener("blur", () => { if (previewAnchor === chip && !previewSticky) hidePreview(); });
-    addLongPress(chip, () => showPreview(item.name, photo, chip, { sticky: true }));
 
-    // Picture button: one click shows the photo, a second click hides it (works even with "Show pictures" off)
+    // Picture button: one click shows the photo, a second click hides it
     const pic = document.createElement("button");
     pic.type = "button";
     pic.className = "chip-pic";
@@ -240,63 +239,12 @@ function photoFor(name) {
 const previewEl = document.getElementById("photo-preview");
 const previewImg = document.getElementById("preview-img");
 let previewAnchor = null;   // the item the preview is showing for
-let previewSticky = false;  // opened by press-and-hold: stays open until closed
+let previewSticky = false;  // opened with the picture button: stays open until closed
 
-// ===== "Show pictures" switch (saved per browser, on by default) =====
-const PICTURES_KEY = "day1-show-pictures";
-const picturesToggle = document.getElementById("pictures-toggle");
-let picturesOn = true;
-try { picturesOn = localStorage.getItem(PICTURES_KEY) !== "off"; } catch (e) {}
-picturesToggle.checked = picturesOn;
-document.getElementById("pictures-hint").textContent =
-  window.matchMedia("(hover: hover) and (pointer: fine)").matches ? "on hover" : "on press and hold";
-picturesToggle.addEventListener("change", () => {
-  picturesOn = picturesToggle.checked;
-  try { localStorage.setItem(PICTURES_KEY, picturesOn ? "on" : "off"); } catch (e) {}
-  if (!picturesOn) hidePreview();
-});
-
-// ===== Press and hold (touch screens) =====
-const HOLD_MS = 500;
+// When the last tap or click happened (so focus from a tap doesn't also pop up a picture)
 let lastPointerDown = 0;
 document.addEventListener("pointerdown", () => { lastPointerDown = Date.now(); }, true);
 document.addEventListener("click", () => { lastPointerDown = Date.now(); }, true);
-let suppressClick = null; // the chip whose next tap should not toggle its checkbox
-
-function addLongPress(chip, onHold) {
-  let timer = null;
-  let startX = 0;
-  let startY = 0;
-  const cancel = () => { clearTimeout(timer); timer = null; };
-
-  chip.addEventListener("pointerdown", (e) => {
-    if (e.pointerType === "mouse" || !picturesOn) return;
-    startX = e.clientX;
-    startY = e.clientY;
-    cancel();
-    timer = setTimeout(() => {
-      timer = null;
-      suppressClick = chip; // releasing the finger shouldn't also check the box
-      navigator.vibrate?.(15);
-      onHold();
-    }, HOLD_MS);
-  });
-  chip.addEventListener("pointermove", (e) => {
-    // Scrolling the list cancels the hold
-    if (timer && Math.hypot(e.clientX - startX, e.clientY - startY) > 10) cancel();
-  });
-  ["pointerup", "pointercancel", "pointerleave"].forEach((type) => chip.addEventListener(type, cancel));
-  chip.addEventListener("click", (e) => {
-    if (suppressClick === chip) {
-      e.preventDefault();
-      suppressClick = null;
-    }
-  });
-  // Stop the phone's own long-press menu from appearing on top of the picture
-  chip.addEventListener("contextmenu", (e) => {
-    if (previewAnchor === chip || timer) e.preventDefault();
-  });
-}
 
 // On phones the picture slides up from the bottom instead of floating next to the item
 const sheetQuery = window.matchMedia("(max-width: 640px)");
@@ -380,7 +328,7 @@ function hidePreview() {
 
 document.getElementById("preview-close").addEventListener("click", hidePreview);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") hidePreview(); });
-// A tap anywhere outside the press-and-hold picture closes it
+// A tap anywhere outside a picture opened with the button closes it
 document.addEventListener("pointerdown", (e) => {
   // (a tap on the picture button that opened it is handled by that button, so it can close it)
   if (previewSticky && !previewEl.contains(e.target) && !previewAnchor?.contains?.(e.target)) hidePreview();

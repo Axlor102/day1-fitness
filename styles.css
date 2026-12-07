@@ -772,7 +772,6 @@ fieldset {
 }
 .chip-group .chip {
   min-width: 0;
-  -webkit-touch-callout: none; /* no phone menu on press and hold; the picture shows instead */
 }
 .chip > span:not(.badge) { overflow-wrap: anywhere; }
 .chip-remove {
@@ -797,52 +796,6 @@ fieldset {
   }
 }
 
-/* "Show pictures" on/off switch */
-.switch {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  font-weight: 600;
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.switch input {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-}
-.switch .muted { font-weight: 400; }
-.switch-track {
-  position: relative;
-  flex-shrink: 0;
-  width: 44px;
-  height: 26px;
-  border-radius: 999px;
-  background: var(--border);
-  transition: background 0.15s;
-}
-.switch-track::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  transition: transform 0.15s;
-}
-.switch input:checked + .switch-track { background: var(--blue); }
-.switch input:checked + .switch-track::after { transform: translateX(18px); }
-.switch input:focus-visible + .switch-track {
-  outline: 3px solid var(--blue-text);
-  outline-offset: 2px;
-}
 
 /* Photo preview: floating card on computers, bottom sheet on phones */
 .photo-preview {
