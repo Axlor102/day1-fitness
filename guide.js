@@ -4,18 +4,6 @@
 // Plural and singular names count as one item ("Barbells" and "Barbell")
 const guideKey = (name) => normalize(name).replace(/s$/, "");
 
-// Every equipment name the app knows (for looking up pictures of typed-in or photo-found items)
-function allKnownNames() {
-  const names = [];
-  Object.values(GYM_TYPES).forEach((type) => {
-    type.categories.forEach((c) => names.push(...c.items));
-    type.extras.forEach((e) => names.push(e.name));
-  });
-  MORE_SUGGESTIONS.forEach((e) => names.push(e.name));
-  names.push(...Object.keys(PHOTO_FOR));
-  return names;
-}
-
 // Only the equipment on the commercial and home checklists (what the Guide page shows)
 function checklistNames() {
   const names = [];
@@ -45,9 +33,9 @@ function buildEntries(names) {
 
 const GUIDE_ENTRIES = buildEntries(checklistNames());
 const GUIDE_KEYS = new Set(GUIDE_ENTRIES.map((e) => e.key));
-const PHOTO_ENTRIES = new Map(buildEntries(allKnownNames()).map((e) => [e.key, e]));
+const PHOTO_ENTRIES = new Map(GUIDE_ENTRIES.map((e) => [e.key, e]));
 
-// Used by the checklist: the picture entry for a name (typed or AI-found names match loosely)
+// Used by the checklist: the picture for an item
 function guideEntryFor(name) {
   return PHOTO_ENTRIES.get(guideKey(name)) || null;
 }

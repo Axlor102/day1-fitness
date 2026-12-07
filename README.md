@@ -6,7 +6,7 @@ Built as a showcase project for Info Sys 180 at the University of Wisconsin Oshk
 
 ## Features
 
-- **Equipment checklist** for a commercial gym or a home gym, with photos and AI photo identification
+- **Equipment checklist** for a commercial gym or a home gym, with a photo of each item
 - **Workout plan** for 2, 3 or 4 days a week: compound lifts first (longer rest), then isolation exercises (shorter rest), about an hour per workout
 - **How-to cards** with start and finish diagrams, steps, muscles worked and a safety tip
 - **Rest timer, set checkboxes and a weight log**
