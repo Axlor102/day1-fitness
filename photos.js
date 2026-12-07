@@ -108,7 +108,7 @@ const PHOTOS = {
   "shoulder-press-machine": {
     "file": "images/shoulder-press-machine.jpg",
     "title": "File:ShoulderPressMachineExercise.JPG",
-    "artist": "No machine-readable author provided. GeorgeStepanek assumed (based on copyrig...",
+    "artist": "GeorgeStepanek",
     "license": "CC BY-SA 3.0",
     "page": "https://commons.wikimedia.org/wiki/File:ShoulderPressMachineExercise.JPG"
   },
@@ -122,7 +122,7 @@ const PHOTOS = {
   "leg-extension": {
     "file": "images/leg-extension.jpg",
     "title": "File:LegExtensionMachineExercise.JPG",
-    "artist": "No machine-readable author provided. GeorgeStepanek assumed (based on copyrig...",
+    "artist": "GeorgeStepanek",
     "license": "CC BY-SA 3.0",
     "page": "https://commons.wikimedia.org/wiki/File:LegExtensionMachineExercise.JPG"
   },

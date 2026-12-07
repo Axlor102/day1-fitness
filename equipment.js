@@ -354,11 +354,13 @@ function showPreview(name, photo, anchor, { sticky = false } = {}) {
 // (the Creative Commons licenses require crediting the photographer)
 function setPhotoCredit(el, photo) {
   el.textContent = "";
+  const text = `Photo: ${photo.artist || "Wikimedia Commons"} · ${photo.license}`;
+  if (!photo.page) { el.textContent = text; return; } // no source page to link to
   const link = document.createElement("a");
   link.href = photo.page;
   link.target = "_blank";
   link.rel = "noopener";
-  link.textContent = `Photo: ${photo.artist || "Wikimedia Commons"} · ${photo.license}`;
+  link.textContent = text;
   el.appendChild(link);
 }
 
