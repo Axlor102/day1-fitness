@@ -162,7 +162,7 @@ const HOWTO_CARDS = [
     tip: "Don't swing your body. If you have to swing, the weight is too heavy.",
   },
   {
-    equipment: ["Adjustable Dumbbells"], title: "Dumbbell Shoulder Press",
+    equipment: [], title: "Dumbbell Shoulder Press",
     start: stand({ a: [20, 180] }), end: stand({ a: [178, 178] }), props: [front(["db", "W"])],
     steps: [
       "Set both dumbbells to the same weight with the dial or pins, and check that they're locked.",
@@ -279,7 +279,7 @@ const HOWTO_CARDS = [
     tip: "The bar moves on rails, which makes it a good way to learn the squat.",
   },
   {
-    equipment: ["Pull-Up / Dip Station", "Doorway Pull-Up Bar"], title: "Pull-Up",
+    equipment: ["Pull-Up / Dip Station"], title: "Pull-Up",
     start: HANG, end: PULLED_UP, noFloor: true, viewBox: "0 -14 120 114",
     props: [["line", [40, 8], [82, 8]], front(["handle", "W"])],
     steps: [
@@ -290,21 +290,6 @@ const HOWTO_CARDS = [
     ],
     works: ["Back", "Biceps"],
     tip: "Can't do one yet? Practice hanging, or use the assisted pull-up machine or a resistance band.",
-  },
-  {
-    equipment: ["Assisted Pull-Up / Dip Machine"], title: "Assisted Pull-Up",
-    start: { h: [60, 67], t: 0, a: [178, 178], l: [0, -90] },
-    end: { h: [60, 39], t: 0, a: [20, 200], l: [0, -90] },
-    noFloor: true, viewBox: "0 -14 120 114",
-    props: [["line", [40, 8], [82, 8]], ["light", [98, -10], [98, 100]], ["pad", ["K", -18, 4], ["K", 4, 4]], front(["handle", "W"])],
-    steps: [
-      "Set the pin in the weight stack. More weight gives you more help.",
-      "Kneel on the pad and grab the handles above you, palms facing away.",
-      "Pull yourself up until your chin is over the handles.",
-      "Lower slowly until your arms are straight.",
-    ],
-    works: ["Back", "Biceps"],
-    tip: "As you get stronger, lower the assist weight a little at a time.",
   },
   {
     equipment: ["Cable Crossover"], title: "Cable Tricep Pushdown",
@@ -320,7 +305,7 @@ const HOWTO_CARDS = [
     tip: "Only your forearms should move. Keep your elbows still.",
   },
   {
-    equipment: ["Functional Trainer"], title: "Standing Cable Chest Press",
+    equipment: [], title: "Standing Cable Chest Press",
     start: { h: [62, 52], t: 10, a: [-50, 90], l: [12, 0], l2: [-14, 0] },
     end: { h: [62, 52], t: 10, a: [88, 88], l: [12, 0], l2: [-14, 0] },
     props: [["light", [12, 2], [12, 94]], ["circle", [16, 30], 3], ["cable", "W", [16, 30]], front(["handle", "W"])],
@@ -402,19 +387,6 @@ const HOWTO_CARDS = [
     tip: "Don't let your arms go further back than your body, to protect your shoulders.",
   },
   {
-    equipment: ["Bicep Curl Machine"], title: "Machine Bicep Curl",
-    start: SEAT(36, { t: 15, a: [55, 60] }), end: SEAT(36, { t: 15, a: [55, 175] }),
-    props: [["pad", [28, 76], [48, 76]], ["light", [38, 79], [38, 94]], ["pad", ["S", 3, 7], ["E", 2, 6]], front(["handle", "W"])],
-    steps: [
-      "Adjust the seat so your armpits rest on the top of the pad.",
-      "Rest the backs of your arms on the pad and grab the handles.",
-      "Curl the handles up toward your shoulders.",
-      "Lower slowly until your arms are almost straight.",
-    ],
-    works: ["Biceps"],
-    tip: "Keep your upper arms on the pad the whole time.",
-  },
-  {
     equipment: ["Leg Press"], title: "Leg Press",
     start: { h: [40, 64], t: -50, a: [30, 60], l: [150, 60] },
     end: { h: [40, 64], t: -50, a: [30, 60], l: [112, 112] },
@@ -443,19 +415,6 @@ const HOWTO_CARDS = [
     tip: "Move slowly and don't kick the weight up.",
   },
   {
-    equipment: ["Leg Curl Machine"], title: "Seated Leg Curl",
-    start: SEAT(40, { t: -5, a: [15, 40], l: [90, 88] }), end: SEAT(40, { t: -5, a: [15, 40], l: [90, -5] }),
-    props: [...seatPads(40), ["circle", ["K", -4, -6], 4], ["line", "K", ["A", 0, 5]], ["circle", ["A", 0, 5], 3.5]],
-    steps: [
-      "Adjust the back pad so your knees line up with the pivot point.",
-      "Rest your lower calves on top of the pad and lower the thigh pad onto your legs.",
-      "Bend your knees to pull the pad down and back under you.",
-      "Let your legs straighten slowly.",
-    ],
-    works: ["Hamstrings"],
-    tip: "Keep your hips down on the seat as you curl.",
-  },
-  {
     equipment: ["Hip Abductor / Adductor Machine"], title: "Hip Abductor / Adductor",
     start: hipMachinePanel(false), end: hipMachinePanel(true),
     steps: [
@@ -482,7 +441,7 @@ const HOWTO_CARDS = [
     tip: "Pause for a second at the top and bottom instead of bouncing.",
   },
   {
-    equipment: ["Exercise Mats", "Exercise Mat"], title: "Glute Bridge",
+    equipment: [], title: "Glute Bridge",
     start: { h: [64, 88], t: -90, a: [85, 90], l: [130, 12] },
     end: { h: [64, 76], t: -113, a: [70, 90], l: [102, 6] },
     props: [["pad", [12, 94], [108, 94]]],
@@ -494,45 +453,6 @@ const HOWTO_CARDS = [
     ],
     works: ["Glutes", "Hamstrings", "Core"],
     tip: "Push through your heels and don't over-arch your lower back.",
-  },
-  {
-    equipment: ["Resistance Bands"], title: "Band Bicep Curl",
-    start: CURL_DOWN, end: CURL_UP, props: [front(["band", ["A", 4, 2], "W"])],
-    steps: [
-      "Stand on the middle of the band with your feet hip-width apart.",
-      "Hold an end in each hand, palms facing forward, arms straight.",
-      "Curl your hands up toward your shoulders, keeping your elbows at your sides.",
-      "Lower slowly against the band's pull.",
-    ],
-    works: ["Biceps"],
-    tip: "Stand with your feet wider, or hold the band shorter, to make it harder.",
-  },
-  {
-    equipment: ["Mini Loop Bands"], title: "Banded Squat",
-    start: stand({ a: [85, 85] }), end: { ...GOBLET_SQUAT_BOTTOM, a: [55, 55] },
-    props: [front(["loop", ["K", 0, -3]])],
-    steps: [
-      "Place the loop band just above your knees.",
-      "Stand with feet a little wider than your hips and arms out in front.",
-      "Sit your hips down and back while pushing your knees out against the band.",
-      "Stand back up, keeping tension on the band.",
-    ],
-    works: ["Glutes", "Quads", "Outer hips"],
-    tip: "Don't let your knees cave inward.",
-  },
-  {
-    equipment: ["Suspension Trainer (TRX)"], title: "Suspension Trainer Row",
-    start: { h: [57, 59], t: -35, a: [117, 117], l: [35, 35] },
-    end: { h: [66, 54], t: -20, a: [-60, 95], l: [20, 20] },
-    props: [["circle", [108, 4], 2.5, "eq-solid"], ["cable", "W", [108, 4]], front(["handle", "W"])],
-    steps: [
-      "Face the anchor and hold a handle in each hand, arms straight.",
-      "Walk your feet forward and lean back, keeping your body in a straight line.",
-      "Pull your chest up to your hands, squeezing your shoulder blades together.",
-      "Lower slowly until your arms are straight.",
-    ],
-    works: ["Back", "Biceps", "Core"],
-    tip: "The more upright you stand, the easier it gets.",
   },
 ];
 

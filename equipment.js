@@ -1,7 +1,7 @@
 // Day 1 Fitness - Step 2: equipment checklist + photo identification (commercial or home gym)
 
 // ===== Equipment most commercial gyms have =====
-// Kept to 4-6 beginner-friendly basics per section (chosen 2026-11-30)
+// The equipment the app supports (chosen 2026-12-06)
 const COMMERCIAL_CATEGORIES = [
   { name: "Free Weights", items: [
     "Dumbbells", "Barbells", "Weight Plates", "Kettlebells", "EZ Curl Bar",
@@ -10,29 +10,26 @@ const COMMERCIAL_CATEGORIES = [
     "Flat Bench", "Adjustable Bench", "Squat / Power Rack", "Smith Machine", "Pull-Up / Dip Station",
   ]},
   { name: "Cable Machines", items: [
-    "Cable Crossover", "Lat Pulldown", "Seated Cable Row", "Functional Trainer",
+    "Cable Crossover", "Lat Pulldown", "Seated Cable Row",
   ]},
   { name: "Upper Body Machines", items: [
     "Chest Press Machine", "Shoulder Press Machine", "Pec Deck / Chest Fly Machine",
-    "Assisted Pull-Up / Dip Machine", "Bicep Curl Machine",
   ]},
   { name: "Lower Body Machines", items: [
-    "Leg Press", "Leg Extension Machine", "Leg Curl Machine",
-    "Hip Abductor / Adductor Machine", "Calf Raise Machine",
+    "Leg Press", "Leg Extension Machine", "Hip Abductor / Adductor Machine", "Calf Raise Machine",
   ]},
 ];
 
-// ===== Equipment common in home gyms (a shorter list) =====
+// ===== Equipment for a home gym: the items from the list above that fit at home =====
 const HOME_CATEGORIES = [
   { name: "Free Weights", items: [
-    "Dumbbells", "Adjustable Dumbbells", "Kettlebells", "Barbell", "Weight Plates",
+    "Dumbbells", "Barbell", "Weight Plates", "Kettlebells", "EZ Curl Bar",
   ]},
   { name: "Benches & Racks", items: [
-    "Adjustable Bench", "Flat Bench", "Squat Rack", "Doorway Pull-Up Bar",
+    "Flat Bench", "Adjustable Bench", "Squat Rack",
   ]},
-  { name: "Bands & Bodyweight", items: [
-    "Bodyweight Only (No Equipment)", "Resistance Bands", "Mini Loop Bands",
-    "Exercise Mat", "Suspension Trainer (TRX)",
+  { name: "No Equipment", items: [
+    "Bodyweight Only (No Equipment)",
   ]},
 ];
 
@@ -223,39 +220,14 @@ function makeChipGroup(item) {
 // ===== Equipment photos =====
 // Which photo (in photos.js) shows each item. Close variants share a photo.
 const PHOTO_FOR = {
-  "Dumbbells": "dumbbells", "Dumbbell Rack": "dumbbells", "Adjustable Dumbbells": "adj-dumbbells",
-  "Barbells": "barbell", "Barbell": "barbell", "EZ Curl Bar": "ez-bar",
-  "Weight Plates": "plates", "Fractional Plates": "plates", "Bumper Plates": "bumper-plates",
-  "Weight Plate Tree": "plate-tree", "Kettlebells": "kettlebell", "Fixed-Weight Barbells": "fixed-barbells",
-  "Hex / Trap Bar": "trap-bar",
-  "Flat Bench": "flat-bench", "Adjustable Bench": "adjustable-bench", "Decline Bench": "decline-bench",
-  "Squat / Power Rack": "power-rack", "Squat Rack": "power-rack", "Power Rack": "power-rack",
-  "Wall-Mounted Rack": "power-rack", "Smith Machine": "smith", "Pull-Up / Dip Station": "dip-station",
-  "Doorway Pull-Up Bar": "pullup-bar", "Pull-Up Bar": "pullup-bar", "Preacher Curl Bench": "preacher",
-  "Back Extension Bench": "back-extension", "Glute Ham Developer": "ghd", "Nordic Curl Bench": "ghd",
-  "Landmine Attachment": "landmine", "Weightlifting Platform": "platform",
-  "Cable Crossover": "cable-crossover", "Cable Machine": "cable-crossover",
-  "Functional Trainer": "functional-trainer", "Home Cable Machine": "functional-trainer",
-  "Lat Pulldown": "lat-pulldown", "Seated Cable Row": "cable-row", "Seated Row Machine": "cable-row",
-  "Cable Attachments": "cable-attachments", "Tricep Rope": "cable-attachments", "Ankle Strap Attachment": "cable-attachments",
-  "Chest Press Machine": "chest-press", "Pec Deck / Chest Fly Machine": "pec-deck", "Rear Delt Machine": "pec-deck",
-  "Shoulder Press Machine": "shoulder-press-machine", "Assisted Pull-Up / Dip Machine": "assisted-pullup",
-  "Bicep Curl Machine": "bicep-curl-machine", "Tricep Extension Machine": "tricep-machine",
-  "T-Bar Row Machine": "t-bar-row", "Ab Crunch Machine": "ab-crunch", "Torso Rotation Machine": "torso-rotation",
-  "Leg Press": "leg-press", "Leg Extension Machine": "leg-extension", "Leg Curl Machine": "leg-curl",
-  "Hack Squat Machine": "hack-squat", "Belt Squat Machine": "belt-squat",
-  "Hip Abductor / Adductor Machine": "hip-abductor", "Calf Raise Machine": "calf-raise",
-  "Seated Calf Raise Machine": "calf-raise", "Hip Thrust / Glute Machine": "glute-machine", "Hip Thrust Bench": "glute-machine", "Spin Bike": "spin-bike", "Recumbent Bike": "recumbent", "Mini Stepper": "mini-stepper",
-  "Air Bike": "air-bike", "Ski Erg": "ski-erg", "Vertical Climber": "vertical-climber",
-  "Resistance Bands": "bands", "Mini Loop Bands": "mini-bands", "Bosu Ball": "bosu", "Plyo Box": "plyo-box", "Battle Ropes": "battle-ropes",
-  "Suspension Trainer (TRX)": "trx", "Ab Roller": "ab-roller", "Exercise Mats": "mat", "Exercise Mat": "mat",
-  "Yoga Mat": "mat", "Yoga Blocks": "yoga-blocks", "Weight Sled": "sled", "Punching Bag": "punching-bag",
-  "Gymnastic Rings": "rings", "Agility Ladder": "agility-ladder", "Agility Cones": "cones",
-  "Parallettes / Dip Bars": "parallettes", "Push-Up Handles": "pushup-handles",
-  "Bodyweight Only (No Equipment)": "bodyweight", "Weight Vest": "weight-vest",
-  "Sandbag": "sandbag", "Ankle Weights": "ankle-weights", "Steel Mace": "mace", "Clubbells": "clubbell",
-  "Dip Belt": "dip-belt", "Lifting Belt": "lifting-belt", "Lifting Straps": "lifting-straps", "Grip Trainer": "grip",
-  "Balance Board": "balance-board", "Climbing Rope": "climbing-rope", "Massage Gun": "massage-gun",
+  "Dumbbells": "dumbbells", "Barbells": "barbell", "Barbell": "barbell",
+  "EZ Curl Bar": "ez-bar", "Weight Plates": "plates", "Kettlebells": "kettlebell",
+  "Flat Bench": "flat-bench", "Adjustable Bench": "adjustable-bench", "Squat / Power Rack": "power-rack",
+  "Squat Rack": "power-rack", "Smith Machine": "smith", "Pull-Up / Dip Station": "dip-station",
+  "Cable Crossover": "cable-crossover", "Lat Pulldown": "lat-pulldown", "Seated Cable Row": "cable-row",
+  "Chest Press Machine": "chest-press", "Pec Deck / Chest Fly Machine": "pec-deck", "Shoulder Press Machine": "shoulder-press-machine",
+  "Leg Press": "leg-press", "Leg Extension Machine": "leg-extension", "Hip Abductor / Adductor Machine": "hip-abductor",
+  "Calf Raise Machine": "calf-raise",
 };
 const PHOTO_BY_NAME = new Map(Object.entries(PHOTO_FOR).map(([name, key]) => [normalize(name), key]));
 
