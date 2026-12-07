@@ -319,10 +319,12 @@ function renderWorkoutPlan(equipmentNames, place) {
       ${notes.map((n) => `<p class="plan-note">${n}</p>`).join("")}
     </div>
 
-    <div class="note start-light" role="note">
+    <div class="note start-light" id="start-tip" role="note" ${startTipHidden() ? "hidden" : ""}>
       <svg class="note-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><rect x="11" y="10" width="2" height="7" rx="1" class="note-icon-mark"/><circle cx="12" cy="7" r="1.3" class="note-icon-mark"/></svg>
       <p><strong>Start light to stay safe.</strong> In your first workouts, use a light weight so you can learn each movement and find the weight range that's right for you. This helps you avoid injuries. Once you know your target range, a weight that feels hard around rep 6 or 7 with good form is your goal. Then, increase the weight a little from set to set to increase your strength.</p>
+      <button type="button" class="tip-hide" id="start-tip-hide" aria-label="Hide this safety tip">Hide</button>
     </div>
+    <button type="button" class="link-btn tip-show" id="start-tip-show" ${startTipHidden() ? "" : "hidden"}>Show safety tip</button>
 
     ${section("Compound lifts", "Big moves that use several muscles. Do these first while you're fresh.", compound, 0, done, weights, reps)}
     ${section("Isolation exercises", "Smaller moves that focus on one muscle.", isolation, compound.length, done, weights, reps)}
@@ -336,6 +338,18 @@ function renderWorkoutPlan(equipmentNames, place) {
 
   wireBodyPanel();
   wireWorkout(equipmentNames, place);
+}
+
+// The "start light" tip stays open until the person hides it (remembered on this device)
+const START_TIP_KEY = "day1-hide-start-tip";
+function startTipHidden() {
+  try { return localStorage.getItem(START_TIP_KEY) === "1"; } catch (e) { return false; }
+}
+function setStartTipHidden(hide) {
+  try { hide ? localStorage.setItem(START_TIP_KEY, "1") : localStorage.removeItem(START_TIP_KEY); } catch (e) {}
+  document.getElementById("start-tip").hidden = hide;
+  document.getElementById("start-tip-show").hidden = !hide;
+  document.getElementById(hide ? "start-tip-show" : "start-tip-hide").focus();
 }
 
 function section(title, blurb, ids, offset, done, weights, reps) {
@@ -402,6 +416,9 @@ function exerciseCard(id, index, done, weights, reps) {
 
 function wireWorkout(equipmentNames, place) {
   const rerender = () => renderWorkoutPlan(equipmentNames, place);
+
+  document.getElementById("start-tip-hide").addEventListener("click", () => setStartTipHidden(true));
+  document.getElementById("start-tip-show").addEventListener("click", () => setStartTipHidden(false));
 
   planEl.querySelectorAll("[data-focus]").forEach((b) => b.addEventListener("click", () => {
     wPrefs.focus = b.dataset.focus;
